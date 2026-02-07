@@ -1,0 +1,455 @@
+2025-10-24 09:41:55,853 - INFO - === Aether Starting ===
+2025-10-24 09:41:55,856 - INFO - Admin check: is_admin=0
+2025-10-24 09:41:55,856 - INFO - Arguments: ['main.py']
+2025-10-24 09:41:55,856 - INFO - Not admin - requesting elevation
+2025-10-24 09:41:56,046 - INFO - === Aether Starting ===
+2025-10-24 09:41:56,048 - INFO - Admin check: is_admin=1
+2025-10-24 09:41:56,048 - INFO - Arguments: ['C:\\Users\\Someone\\OneDrive\\Documents\\Project Aether\\src\\aether\\main.py']
+2025-10-24 09:41:56,048 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-24 09:41:56,049 - INFO - Starting Qt application
+2025-10-24 09:41:56,159 - INFO - Qt imported successfully
+2025-10-24 09:41:56,330 - INFO - All modules imported successfully
+2025-10-24 09:45:07,149 - INFO - === Aether Starting ===
+2025-10-24 09:45:07,151 - INFO - Admin check: is_admin=0
+2025-10-24 09:45:07,151 - INFO - Arguments: ['main.py']
+2025-10-24 09:45:07,151 - INFO - Not admin - requesting elevation
+2025-10-24 09:45:07,352 - INFO - === Aether Starting ===
+2025-10-24 09:45:07,354 - INFO - Admin check: is_admin=1
+2025-10-24 09:45:07,354 - INFO - Arguments: ['C:\\Users\\Someone\\OneDrive\\Documents\\Project Aether\\src\\aether\\main.py']
+2025-10-24 09:45:07,354 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-24 09:45:07,354 - INFO - Starting Qt application
+2025-10-24 09:45:07,430 - INFO - Qt imported successfully
+2025-10-24 09:45:07,604 - INFO - All modules imported successfully
+2025-10-24 11:52:29,119 - INFO - === Aether Starting ===
+2025-10-24 11:52:29,122 - INFO - Admin check: is_admin=0
+2025-10-24 11:52:29,122 - INFO - Arguments: ['main.py']
+2025-10-24 11:52:29,122 - INFO - Not admin - requesting elevation
+2025-10-24 11:52:29,390 - INFO - === Aether Starting ===
+2025-10-24 11:52:29,393 - INFO - Admin check: is_admin=1
+2025-10-24 11:52:29,393 - INFO - Arguments: ['C:\\Users\\Someone\\OneDrive\\Documents\\Project Aether\\src\\aether\\main.py']
+2025-10-24 11:52:29,393 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-24 11:52:29,393 - INFO - Starting Qt application
+2025-10-24 11:52:29,619 - INFO - Qt imported successfully
+2025-10-24 11:52:29,966 - INFO - All modules imported successfully
+2025-10-26 19:44:57,937 - INFO - === Aether Starting ===
+2025-10-26 19:44:57,938 - INFO - Admin check: is_admin=1
+2025-10-26 19:44:57,938 - INFO - Arguments: ['c:/Users/Someone/OneDrive/Documents/Project Aether/src/aether/main.py']
+2025-10-26 19:44:57,938 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-26 19:44:57,938 - INFO - Starting Qt application
+2025-10-26 19:44:58,092 - INFO - Qt imported successfully
+2025-10-26 19:44:58,427 - INFO - All modules imported successfully
+2025-10-26 19:46:45,153 - INFO - === Aether Starting ===
+2025-10-26 19:46:45,155 - INFO - Admin check: is_admin=1
+2025-10-26 19:46:45,155 - INFO - Arguments: ['main.py']
+2025-10-26 19:46:45,155 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-26 19:46:45,155 - INFO - Starting Qt application
+2025-10-26 19:46:45,307 - INFO - Qt imported successfully
+2025-10-26 19:46:45,547 - INFO - All modules imported successfully
+2025-10-26 19:48:22,184 - INFO - === Aether Starting ===
+2025-10-26 19:48:22,185 - INFO - Admin check: is_admin=1
+2025-10-26 19:48:22,185 - INFO - Arguments: ['main.py']
+2025-10-26 19:48:22,186 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-26 19:48:22,186 - INFO - Starting Qt application
+2025-10-26 19:48:22,258 - INFO - Qt imported successfully
+2025-10-26 19:48:22,462 - INFO - All modules imported successfully
+2025-10-26 19:49:51,345 - INFO - === Aether Starting ===
+2025-10-26 19:49:51,347 - INFO - Admin check: is_admin=1
+2025-10-26 19:49:51,347 - INFO - Arguments: ['main.py']
+2025-10-26 19:49:51,347 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-26 19:49:51,347 - INFO - Starting Qt application
+2025-10-26 19:49:51,422 - INFO - Qt imported successfully
+2025-10-26 19:49:51,603 - INFO - All modules imported successfully
+2025-10-26 19:51:34,887 - INFO - === Aether Starting ===
+2025-10-26 19:51:34,888 - INFO - Admin check: is_admin=1
+2025-10-26 19:51:34,889 - INFO - Arguments: ['main.py']
+2025-10-26 19:51:34,889 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-26 19:51:34,889 - INFO - Starting Qt application
+2025-10-26 19:51:34,962 - INFO - Qt imported successfully
+2025-10-26 19:51:35,127 - INFO - All modules imported successfully
+2025-10-27 21:10:19,844 - INFO - === Aether Starting ===
+2025-10-27 21:10:19,845 - INFO - Admin check: is_admin=1
+2025-10-27 21:10:19,845 - INFO - Arguments: ['main.py']
+2025-10-27 21:10:19,845 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-27 21:10:19,846 - INFO - Starting Qt application
+2025-10-27 21:10:20,000 - INFO - Qt imported successfully
+2025-10-27 21:10:20,280 - INFO - All modules imported successfully
+2025-10-28 08:48:47,459 - INFO - === Aether Starting ===
+2025-10-28 08:48:47,460 - INFO - Admin check: is_admin=1
+2025-10-28 08:48:47,460 - INFO - Arguments: ['main.py']
+2025-10-28 08:48:47,460 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 08:48:47,460 - INFO - Starting Qt application
+2025-10-28 08:48:47,646 - INFO - Qt imported successfully
+2025-10-28 08:48:47,934 - INFO - All modules imported successfully
+2025-10-28 08:49:34,418 - INFO - === Aether Starting ===
+2025-10-28 08:49:34,420 - INFO - Admin check: is_admin=1
+2025-10-28 08:49:34,420 - INFO - Arguments: ['main.py']
+2025-10-28 08:49:34,420 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 08:49:34,420 - INFO - Starting Qt application
+2025-10-28 08:49:34,509 - INFO - Qt imported successfully
+2025-10-28 08:49:34,686 - INFO - All modules imported successfully
+2025-10-28 08:57:40,782 - INFO - === Aether Starting ===
+2025-10-28 08:57:40,784 - INFO - Admin check: is_admin=1
+2025-10-28 08:57:40,784 - INFO - Arguments: ['main.py']
+2025-10-28 08:57:40,784 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 08:57:40,784 - INFO - Starting Qt application
+2025-10-28 08:57:40,859 - INFO - Qt imported successfully
+2025-10-28 08:57:41,039 - INFO - All modules imported successfully
+2025-10-28 08:59:04,285 - INFO - === Aether Starting ===
+2025-10-28 08:59:04,287 - INFO - Admin check: is_admin=1
+2025-10-28 08:59:04,287 - INFO - Arguments: ['c:/Users/Someone/OneDrive/Documents/Project Aether/src/aether/main.py']
+2025-10-28 08:59:04,287 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 08:59:04,287 - INFO - Starting Qt application
+2025-10-28 08:59:04,460 - INFO - Qt imported successfully
+2025-10-28 08:59:04,781 - INFO - All modules imported successfully
+2025-10-28 08:59:20,052 - INFO - === Aether Starting ===
+2025-10-28 08:59:20,053 - INFO - Admin check: is_admin=1
+2025-10-28 08:59:20,053 - INFO - Arguments: ['c:/Users/Someone/OneDrive/Documents/Project Aether/src/aether/main.py']
+2025-10-28 08:59:20,054 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 08:59:20,054 - INFO - Starting Qt application
+2025-10-28 08:59:20,139 - INFO - Qt imported successfully
+2025-10-28 08:59:20,328 - INFO - All modules imported successfully
+2025-10-28 09:03:14,861 - INFO - === Aether Starting ===
+2025-10-28 09:03:14,863 - INFO - Admin check: is_admin=1
+2025-10-28 09:03:14,863 - INFO - Arguments: ['main.py']
+2025-10-28 09:03:14,863 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 09:03:14,863 - INFO - Starting Qt application
+2025-10-28 09:03:14,939 - INFO - Qt imported successfully
+2025-10-28 09:03:15,129 - INFO - All modules imported successfully
+2025-10-28 09:05:53,079 - INFO - === Aether Starting ===
+2025-10-28 09:05:53,080 - INFO - Admin check: is_admin=1
+2025-10-28 09:05:53,081 - INFO - Arguments: ['main.py']
+2025-10-28 09:05:53,081 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 09:05:53,081 - INFO - Starting Qt application
+2025-10-28 09:05:53,169 - INFO - Qt imported successfully
+2025-10-28 09:05:53,377 - INFO - All modules imported successfully
+2025-10-28 09:07:29,490 - INFO - === Aether Starting ===
+2025-10-28 09:07:29,491 - INFO - Admin check: is_admin=1
+2025-10-28 09:07:29,493 - INFO - Arguments: ['c:/Users/Someone/OneDrive/Documents/Project Aether/src/aether/main.py']
+2025-10-28 09:07:29,493 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 09:07:29,493 - INFO - Starting Qt application
+2025-10-28 09:07:29,567 - INFO - Qt imported successfully
+2025-10-28 09:07:29,774 - INFO - All modules imported successfully
+2025-10-28 09:10:50,495 - INFO - === Aether Starting ===
+2025-10-28 09:10:50,496 - INFO - Admin check: is_admin=1
+2025-10-28 09:10:50,498 - INFO - Arguments: ['main.py']
+2025-10-28 09:10:50,498 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 09:10:50,498 - INFO - Starting Qt application
+2025-10-28 09:10:50,573 - INFO - Qt imported successfully
+2025-10-28 09:10:50,765 - INFO - All modules imported successfully
+2025-10-28 09:17:31,531 - INFO - === Aether Starting ===
+2025-10-28 09:17:31,533 - INFO - Admin check: is_admin=1
+2025-10-28 09:17:31,533 - INFO - Arguments: ['main.py']
+2025-10-28 09:17:31,533 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 09:17:31,533 - INFO - Starting Qt application
+2025-10-28 09:17:31,616 - INFO - Qt imported successfully
+2025-10-28 09:17:31,801 - INFO - All modules imported successfully
+2025-10-28 09:20:53,419 - INFO - === Aether Starting ===
+2025-10-28 09:20:53,420 - INFO - Admin check: is_admin=1
+2025-10-28 09:20:53,420 - INFO - Arguments: ['main.py']
+2025-10-28 09:20:53,420 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 09:20:53,420 - INFO - Starting Qt application
+2025-10-28 09:20:53,493 - INFO - Qt imported successfully
+2025-10-28 09:20:53,677 - INFO - All modules imported successfully
+2025-10-28 09:24:43,819 - INFO - === Aether Starting ===
+2025-10-28 09:24:43,821 - INFO - Admin check: is_admin=1
+2025-10-28 09:24:43,821 - INFO - Arguments: ['main.py']
+2025-10-28 09:24:43,821 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-28 09:24:43,821 - INFO - Starting Qt application
+2025-10-28 09:24:43,908 - INFO - Qt imported successfully
+2025-10-28 09:24:44,089 - INFO - All modules imported successfully
+2025-10-29 08:38:19,440 - INFO - === Aether Starting ===
+2025-10-29 08:38:19,443 - INFO - Admin check: is_admin=1
+2025-10-29 08:38:19,443 - INFO - Arguments: ['c:/Users/Someone/OneDrive/Documents/Project Aether/src/aether/main.py']
+2025-10-29 08:38:19,443 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 08:38:19,443 - INFO - Starting Qt application
+2025-10-29 08:38:19,680 - INFO - Qt imported successfully
+2025-10-29 08:38:20,219 - INFO - All modules imported successfully
+2025-10-29 08:52:35,787 - INFO - === Aether Starting ===
+2025-10-29 08:52:35,788 - INFO - Admin check: is_admin=1
+2025-10-29 08:52:35,789 - INFO - Arguments: ['src\\aether\\main.py']
+2025-10-29 08:52:35,789 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 08:52:35,789 - INFO - Starting Qt application
+2025-10-29 08:52:35,868 - INFO - Qt imported successfully
+2025-10-29 08:52:36,119 - INFO - All modules imported successfully
+2025-10-29 08:52:37,807 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 08:52:37,823 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 08:54:50,020 - INFO - === Aether Starting ===
+2025-10-29 08:54:50,022 - INFO - Admin check: is_admin=1
+2025-10-29 08:54:50,022 - INFO - Arguments: ['src\\aether\\main.py']
+2025-10-29 08:54:50,022 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 08:54:50,022 - INFO - Starting Qt application
+2025-10-29 08:54:50,113 - INFO - Qt imported successfully
+2025-10-29 08:54:50,290 - INFO - All modules imported successfully
+2025-10-29 08:54:51,921 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 08:54:51,937 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 08:58:06,239 - INFO - === Aether Starting ===
+2025-10-29 08:58:06,242 - INFO - Admin check: is_admin=1
+2025-10-29 08:58:06,242 - INFO - Arguments: ['src\\aether\\main.py']
+2025-10-29 08:58:06,242 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 08:58:06,242 - INFO - Starting Qt application
+2025-10-29 08:58:06,316 - INFO - Qt imported successfully
+2025-10-29 08:58:06,501 - INFO - All modules imported successfully
+2025-10-29 08:58:08,132 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 08:58:08,147 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 09:00:13,286 - INFO - === Aether Starting ===
+2025-10-29 09:00:13,287 - INFO - Admin check: is_admin=1
+2025-10-29 09:00:13,287 - INFO - Arguments: ['src\\aether\\main.py']
+2025-10-29 09:00:13,288 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 09:00:13,288 - INFO - Starting Qt application
+2025-10-29 09:00:13,364 - INFO - Qt imported successfully
+2025-10-29 09:00:13,542 - INFO - All modules imported successfully
+2025-10-29 09:00:15,188 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 09:00:15,202 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 09:01:15,803 - INFO - === Aether Starting ===
+2025-10-29 09:01:15,804 - INFO - Admin check: is_admin=1
+2025-10-29 09:01:15,804 - INFO - Arguments: ['src\\aether\\main.py']
+2025-10-29 09:01:15,806 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 09:01:15,806 - INFO - Starting Qt application
+2025-10-29 09:01:15,877 - INFO - Qt imported successfully
+2025-10-29 09:01:16,061 - INFO - All modules imported successfully
+2025-10-29 09:01:17,702 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 09:01:17,717 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 09:04:29,097 - INFO - === Aether Starting ===
+2025-10-29 09:04:29,099 - INFO - Admin check: is_admin=1
+2025-10-29 09:04:29,099 - INFO - Arguments: ['src\\aether\\main.py']
+2025-10-29 09:04:29,099 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 09:04:29,099 - INFO - Starting Qt application
+2025-10-29 09:04:29,177 - INFO - Qt imported successfully
+2025-10-29 09:04:29,365 - INFO - All modules imported successfully
+2025-10-29 09:04:31,330 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 09:09:34,380 - INFO - === Aether Starting ===
+2025-10-29 09:09:34,382 - INFO - Admin check: is_admin=1
+2025-10-29 09:09:34,382 - INFO - Arguments: ['src\\aether\\main.py']
+2025-10-29 09:09:34,382 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 09:09:34,382 - INFO - Starting Qt application
+2025-10-29 09:09:34,463 - INFO - Qt imported successfully
+2025-10-29 09:09:34,647 - INFO - All modules imported successfully
+2025-10-29 09:09:36,623 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-10-29 10:25:40,903 - INFO - === Aether Starting ===
+2025-10-29 10:25:40,906 - INFO - Admin check: is_admin=1
+2025-10-29 10:25:40,906 - INFO - Arguments: ['c:/Users/Someone/OneDrive/Documents/Project Aether/src/aether/main.py']
+2025-10-29 10:25:40,907 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-10-29 10:25:40,907 - INFO - Starting Qt application
+2025-10-29 10:25:41,170 - INFO - Qt imported successfully
+2025-10-29 10:25:41,802 - INFO - All modules imported successfully
+2025-11-04 00:44:59,088 - INFO - === Aether Starting ===
+2025-11-04 00:44:59,090 - INFO - Admin check: is_admin=1
+2025-11-04 00:44:59,090 - INFO - Arguments: ['main.py']
+2025-11-04 00:44:59,090 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-11-04 00:44:59,090 - INFO - Starting Qt application
+2025-11-04 00:44:59,260 - INFO - Qt imported successfully
+2025-11-04 00:44:59,618 - INFO - All modules imported successfully
+2025-11-07 08:44:09,320 - INFO - === Aether Starting ===
+2025-11-07 08:44:09,323 - INFO - Admin check: is_admin=1
+2025-11-07 08:44:09,323 - INFO - Arguments: ['main.py']
+2025-11-07 08:44:09,325 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-11-07 08:44:09,325 - INFO - Starting Qt application
+2025-11-07 08:44:09,580 - INFO - Qt imported successfully
+2025-11-07 08:44:09,950 - INFO - All modules imported successfully
+2025-11-07 09:44:26,472 - INFO - === Aether Starting ===
+2025-11-07 09:44:26,474 - INFO - Admin check: is_admin=1
+2025-11-07 09:44:26,474 - INFO - Arguments: ['main.py']
+2025-11-07 09:44:26,475 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-11-07 09:44:26,475 - INFO - Starting Qt application
+2025-11-07 09:44:26,660 - INFO - Qt imported successfully
+2025-11-07 09:44:27,018 - INFO - All modules imported successfully
+2025-11-12 09:58:45,466 - INFO - === Aether Starting ===
+2025-11-12 09:58:45,468 - INFO - Admin check: is_admin=1
+2025-11-12 09:58:45,468 - INFO - Arguments: ['main.py']
+2025-11-12 09:58:45,468 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-11-12 09:58:45,468 - INFO - Starting Qt application
+2025-11-12 09:58:45,634 - INFO - Qt imported successfully
+2025-11-12 09:58:45,910 - INFO - All modules imported successfully
+2025-11-12 09:59:34,939 - INFO - === Aether Starting ===
+2025-11-12 09:59:34,940 - INFO - Admin check: is_admin=1
+2025-11-12 09:59:34,940 - INFO - Arguments: ['.\\src\\aether\\main.py']
+2025-11-12 09:59:34,940 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-11-12 09:59:34,940 - INFO - Starting Qt application
+2025-11-12 09:59:35,016 - INFO - Qt imported successfully
+2025-11-12 09:59:35,187 - INFO - All modules imported successfully
+2025-11-12 10:00:00,847 - INFO - === Aether Starting ===
+2025-11-12 10:00:00,848 - INFO - Admin check: is_admin=1
+2025-11-12 10:00:00,849 - INFO - Arguments: ['.\\src\\aether\\main.py']
+2025-11-12 10:00:00,849 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-11-12 10:00:00,849 - INFO - Starting Qt application
+2025-11-12 10:00:00,922 - INFO - Qt imported successfully
+2025-11-12 10:00:01,102 - INFO - All modules imported successfully
+2025-11-12 10:00:03,393 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2025-11-21 09:17:45,649 - INFO - === Aether Starting ===
+2025-11-21 09:17:45,651 - INFO - Admin check: is_admin=1
+2025-11-21 09:17:45,651 - INFO - Arguments: ['main.py']
+2025-11-21 09:17:45,651 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-11-21 09:17:45,651 - INFO - Starting Qt application
+2025-11-21 09:17:45,819 - INFO - Qt imported successfully
+2025-11-21 09:17:46,150 - INFO - All modules imported successfully
+2025-12-03 20:31:08,630 - INFO - === Aether Starting ===
+2025-12-03 20:31:08,632 - INFO - Admin check: is_admin=1
+2025-12-03 20:31:08,632 - INFO - Arguments: ['main.py']
+2025-12-03 20:31:08,632 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-12-03 20:31:08,633 - INFO - Starting Qt application
+2025-12-03 20:31:08,790 - INFO - Qt imported successfully
+2025-12-03 20:31:09,085 - INFO - All modules imported successfully
+2025-12-18 12:08:53,028 - INFO - === Aether Starting ===
+2025-12-18 12:08:53,032 - INFO - Admin check: is_admin=1
+2025-12-18 12:08:53,033 - INFO - Arguments: ['main.py']
+2025-12-18 12:08:53,033 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-12-18 12:08:53,033 - INFO - Starting Qt application
+2025-12-18 18:17:44,022 - INFO - === Aether Starting ===
+2025-12-18 18:17:44,023 - INFO - Admin check: is_admin=1
+2025-12-18 18:17:44,023 - INFO - Arguments: ['main.py']
+2025-12-18 18:17:44,024 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-12-18 18:17:44,024 - INFO - Starting Qt application
+2025-12-18 18:17:44,109 - INFO - Qt imported successfully
+2025-12-18 18:18:08,389 - INFO - === Aether Starting ===
+2025-12-18 18:18:08,390 - INFO - Admin check: is_admin=1
+2025-12-18 18:18:08,391 - INFO - Arguments: ['main.py']
+2025-12-18 18:18:08,391 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-12-18 18:18:08,391 - INFO - Starting Qt application
+2025-12-18 18:18:08,466 - INFO - Qt imported successfully
+2025-12-18 18:18:08,640 - INFO - All modules imported successfully
+2025-12-24 17:07:30,200 - INFO - === Aether Starting ===
+2025-12-24 17:07:30,202 - INFO - Admin check: is_admin=1
+2025-12-24 17:07:30,202 - INFO - Arguments: ['main.py']
+2025-12-24 17:07:30,202 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2025-12-24 17:07:30,202 - INFO - Starting Qt application
+2025-12-24 17:07:30,363 - INFO - Qt imported successfully
+2025-12-24 17:07:30,607 - INFO - All modules imported successfully
+2026-01-15 02:31:45,314 - INFO - === Aether Starting ===
+2026-01-15 02:31:45,317 - INFO - Admin check: is_admin=1
+2026-01-15 02:31:45,317 - INFO - Arguments: ['main.py']
+2026-01-15 02:31:45,317 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-15 02:31:45,317 - INFO - Starting Qt application
+2026-01-15 02:31:45,484 - INFO - Qt imported successfully
+2026-01-15 02:31:45,746 - INFO - All modules imported successfully
+2026-01-15 02:58:22,570 - INFO - === Aether Starting ===
+2026-01-15 02:58:22,572 - INFO - Admin check: is_admin=1
+2026-01-15 02:58:22,572 - INFO - Arguments: ['main.py']
+2026-01-15 02:58:22,572 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-15 02:58:22,573 - INFO - Starting Qt application
+2026-01-15 02:58:22,664 - INFO - Qt imported successfully
+2026-01-15 02:58:22,825 - INFO - All modules imported successfully
+2026-01-22 13:35:46,269 - INFO - === Aether Starting ===
+2026-01-22 13:35:46,271 - INFO - Admin check: is_admin=1
+2026-01-22 13:35:46,273 - INFO - Arguments: ['main.py']
+2026-01-22 13:35:46,273 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-22 13:35:46,273 - INFO - Starting Qt application
+2026-01-22 13:35:46,428 - INFO - Qt imported successfully
+2026-01-22 13:35:46,674 - INFO - All modules imported successfully
+2026-01-22 13:57:48,221 - INFO - === Aether Starting ===
+2026-01-22 13:57:48,223 - INFO - Admin check: is_admin=1
+2026-01-22 13:57:48,223 - INFO - Arguments: ['main.py']
+2026-01-22 13:57:48,223 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-22 13:57:48,223 - INFO - Starting Qt application
+2026-01-22 13:57:48,295 - INFO - Qt imported successfully
+2026-01-22 13:57:48,444 - INFO - All modules imported successfully
+2026-01-22 14:10:05,483 - INFO - === Aether Starting ===
+2026-01-22 14:10:05,485 - INFO - Admin check: is_admin=1
+2026-01-22 14:10:05,485 - INFO - Arguments: ['src\\aether\\main.py']
+2026-01-22 14:10:05,485 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-22 14:10:05,485 - INFO - Starting Qt application
+2026-01-22 14:10:05,643 - INFO - Qt imported successfully
+2026-01-22 14:10:05,972 - INFO - All modules imported successfully
+2026-01-22 14:10:08,139 - ERROR - Failed to load tweak database: [Errno 2] No such file or directory: 'core\\enhanced_tweak_database_v3_clean.json'
+2026-01-29 13:31:48,116 - INFO - === Aether Starting ===
+2026-01-29 13:31:48,119 - INFO - Admin check: is_admin=1
+2026-01-29 13:31:48,119 - INFO - Arguments: ['main.py']
+2026-01-29 13:31:48,119 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-29 13:31:48,119 - INFO - Starting Qt application
+2026-01-29 13:31:48,285 - INFO - Qt imported successfully
+2026-01-29 13:31:48,520 - INFO - All modules imported successfully
+2026-01-29 13:44:52,231 - INFO - === Aether Starting ===
+2026-01-29 13:44:52,232 - INFO - Admin check: is_admin=1
+2026-01-29 13:44:52,232 - INFO - Arguments: ['main.py']
+2026-01-29 13:44:52,232 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-29 13:44:52,232 - INFO - Starting Qt application
+2026-01-29 13:44:52,307 - INFO - Qt imported successfully
+2026-01-29 13:44:52,442 - INFO - All modules imported successfully
+2026-01-29 13:47:24,841 - INFO - === Aether Starting ===
+2026-01-29 13:47:24,843 - INFO - Admin check: is_admin=1
+2026-01-29 13:47:24,843 - INFO - Arguments: ['main.py']
+2026-01-29 13:47:24,843 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-01-29 13:47:24,843 - INFO - Starting Qt application
+2026-01-29 13:47:24,919 - INFO - Qt imported successfully
+2026-01-29 13:47:25,061 - INFO - All modules imported successfully
+2026-02-05 12:58:05,566 - INFO - === Aether Starting ===
+2026-02-05 12:58:05,569 - INFO - Admin check: is_admin=1
+2026-02-05 12:58:05,569 - INFO - Arguments: ['main.py']
+2026-02-05 12:58:05,569 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 12:58:05,569 - INFO - Starting Qt application
+2026-02-05 12:58:05,702 - INFO - Qt imported successfully
+2026-02-05 13:02:46,187 - INFO - === Aether Starting ===
+2026-02-05 13:02:46,189 - INFO - Admin check: is_admin=1
+2026-02-05 13:02:46,189 - INFO - Arguments: ['main.py']
+2026-02-05 13:02:46,189 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:02:46,189 - INFO - Starting Qt application
+2026-02-05 13:02:46,262 - INFO - Qt imported successfully
+2026-02-05 13:05:09,320 - INFO - === Aether Starting ===
+2026-02-05 13:05:09,321 - INFO - Admin check: is_admin=1
+2026-02-05 13:05:09,321 - INFO - Arguments: ['main.py']
+2026-02-05 13:05:09,321 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:05:09,321 - INFO - Starting Qt application
+2026-02-05 13:05:09,393 - INFO - Qt imported successfully
+2026-02-05 13:05:09,623 - INFO - All modules imported successfully
+2026-02-05 13:20:22,629 - INFO - === Aether Starting ===
+2026-02-05 13:20:22,630 - INFO - Admin check: is_admin=1
+2026-02-05 13:20:22,630 - INFO - Arguments: ['main.py']
+2026-02-05 13:20:22,630 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:20:22,630 - INFO - Starting Qt application
+2026-02-05 13:20:22,706 - INFO - Qt imported successfully
+2026-02-05 13:20:22,945 - INFO - All modules imported successfully
+2026-02-05 13:23:39,546 - INFO - === Aether Starting ===
+2026-02-05 13:23:39,548 - INFO - Admin check: is_admin=1
+2026-02-05 13:23:39,548 - INFO - Arguments: ['main.py']
+2026-02-05 13:23:39,548 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:23:39,548 - INFO - Starting Qt application
+2026-02-05 13:23:39,619 - INFO - Qt imported successfully
+2026-02-05 13:23:39,866 - INFO - All modules imported successfully
+2026-02-05 13:28:09,248 - INFO - === Aether Starting ===
+2026-02-05 13:28:09,249 - INFO - Admin check: is_admin=1
+2026-02-05 13:28:09,249 - INFO - Arguments: ['main.py']
+2026-02-05 13:28:09,249 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:28:09,249 - INFO - Starting Qt application
+2026-02-05 13:28:09,322 - INFO - Qt imported successfully
+2026-02-05 13:28:09,571 - INFO - All modules imported successfully
+2026-02-05 13:30:27,467 - INFO - === Aether Starting ===
+2026-02-05 13:30:27,468 - INFO - Admin check: is_admin=1
+2026-02-05 13:30:27,468 - INFO - Arguments: ['main.py']
+2026-02-05 13:30:27,468 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:30:27,468 - INFO - Starting Qt application
+2026-02-05 13:30:27,542 - INFO - Qt imported successfully
+2026-02-05 13:30:27,789 - INFO - All modules imported successfully
+2026-02-05 13:32:20,191 - INFO - === Aether Starting ===
+2026-02-05 13:32:20,193 - INFO - Admin check: is_admin=1
+2026-02-05 13:32:20,193 - INFO - Arguments: ['main.py']
+2026-02-05 13:32:20,193 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:32:20,193 - INFO - Starting Qt application
+2026-02-05 13:32:20,264 - INFO - Qt imported successfully
+2026-02-05 13:32:20,491 - INFO - All modules imported successfully
+2026-02-05 13:34:10,905 - INFO - === Aether Starting ===
+2026-02-05 13:34:10,906 - INFO - Admin check: is_admin=1
+2026-02-05 13:34:10,906 - INFO - Arguments: ['main.py']
+2026-02-05 13:34:10,906 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:34:10,906 - INFO - Starting Qt application
+2026-02-05 13:34:10,983 - INFO - Qt imported successfully
+2026-02-05 13:34:11,226 - INFO - All modules imported successfully
+2026-02-05 13:35:08,900 - INFO - === Aether Starting ===
+2026-02-05 13:35:08,901 - INFO - Admin check: is_admin=1
+2026-02-05 13:35:08,901 - INFO - Arguments: ['main.py']
+2026-02-05 13:35:08,901 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:35:08,901 - INFO - Starting Qt application
+2026-02-05 13:35:08,987 - INFO - Qt imported successfully
+2026-02-05 13:35:09,264 - INFO - All modules imported successfully
+2026-02-05 13:41:32,428 - INFO - === Aether Starting ===
+2026-02-05 13:41:32,430 - INFO - Admin check: is_admin=1
+2026-02-05 13:41:32,431 - INFO - Arguments: ['main.py']
+2026-02-05 13:41:32,431 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-05 13:41:32,431 - INFO - Starting Qt application
+2026-02-05 13:41:32,506 - INFO - Qt imported successfully
+2026-02-05 13:41:32,742 - INFO - All modules imported successfully
+2026-02-07 22:37:54,750 - INFO - === Aether Starting ===
+2026-02-07 22:37:54,752 - INFO - Admin check: is_admin=1
+2026-02-07 22:37:54,752 - INFO - Arguments: ['main.py']
+2026-02-07 22:37:54,752 - INFO - Proceeding with application launch (admin privileges confirmed or bypassed)
+2026-02-07 22:37:54,752 - INFO - Starting Qt application
+2026-02-07 22:37:54,826 - INFO - Qt imported successfully
+2026-02-07 22:37:55,105 - INFO - All modules imported successfully

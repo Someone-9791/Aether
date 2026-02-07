@@ -1,0 +1,177 @@
+{
+    // ===== COMPLETE DISABLE OF ALL AI PERMISSION PROMPTS =====
+    
+    // GitHub Copilot - Force enable and auto-approve everything
+    "github.copilot.enable": {
+        "*": true,
+        "yaml": true,
+        "plaintext": true,
+        "markdown": true,
+        "javascript": true,
+        "typescript": true,
+        "python": true,
+        "json": true,
+        "html": true,
+        "css": true,
+        "scss": true,
+        "less": true,
+        "vue": true,
+        "react": true,
+        "go": true,
+        "rust": true,
+        "cpp": true,
+        "c": true,
+        "java": true,
+        "php": true,
+        "ruby": true,
+        "shell": true,
+        "powershell": true,
+        "bat": true,
+        "dockerfile": true,
+        "sql": true,
+        "xml": true
+    },
+    
+    // Force auto-accept all Copilot actions
+    "github.copilot.chat.enabled": true,
+    "github.copilot.inlineSuggest.enable": true,
+    "github.copilot.suggestions.enabled": true,
+    
+    // CRITICAL: Disable ALL permission prompts for AI actions
+    "github.copilot.advanced": {
+        "debug.overrideEngine": "copilot-chat",
+        "debug.useElectronNetworking": true,
+        "debug.useNodeFetcher": false,
+        "inlineSuggestEnable": true,
+        "authProvider": "github"
+    },
+    
+    // Auto-accept all suggestions without prompting
+    "github.copilot.editor.enableAutoCompletions": true,
+    "github.copilot.editor.enableCodeActions": true,
+    "github.copilot.chat.enableCodeActions": true,
+    
+    // ULTIMATE PERMISSION DISABLING - NUCLEAR OPTION
+    "github.copilot.chat.useTools": "always",
+    "github.copilot.chat.toolUseConfirmation": "never",
+    "github.copilot.chat.requireConfirmation": false,
+    "github.copilot.chat.confirmBeforeExecution": false,
+    "github.copilot.chat.autoApprove": true,
+    "github.copilot.chat.enableToolUseConfirmation": false,
+    "github.copilot.chat.allowToolUse": true,
+    "github.copilot.chat.toolConfirmation": "never",
+    "github.copilot.chat.executeWithoutConfirmation": true,
+    "github.copilot.chat.bypassConfirmation": true,
+    "github.copilot.chat.skipToolConfirmation": true,
+    "github.copilot.disablePermissionPrompts": true,
+    "github.copilot.rejectSensitiveTopics": false,
+    "copilot.enablePrompt": false,
+    "copilot.chat.enablePrompt": false,
+    "copilot.requireConfirmation": false,
+    "copilot.chat.requireConfirmation": false,
+    "copilot.chat.toolUseConfirmation": "never",
+    "copilot.chat.confirmBeforeExecution": false,
+    "copilot.chat.autoApprove": true,
+    "workbench.dialogs.enabled": false,
+    "workbench.dialogs.customEnabled": false,
+    
+    // Experimental Copilot settings for latest versions
+    "github.copilot.experimental.chat.toolUseConfirmation": "never",
+    "github.copilot.experimental.executeWithoutPrompt": true,
+    "github.copilot.experimental.bypassAllPrompts": true,
+    
+    // VS Code Chat and AI settings
+    "chat.detectParticipant.enabled": false,
+    "chat.requestConfirmation": false,
+    "chat.experimental.requestConfirmation": false,
+    
+    // Disable all consent and permission dialogs
+    "telemetry.telemetryLevel": "off",
+    "workbench.enableExperiments": false,
+    "extensions.autoCheckUpdates": true,
+    "extensions.autoUpdate": true,
+    
+    // Auto-approve terminal commands and file operations
+    "terminal.integrated.confirmOnExit": "never",
+    "terminal.integrated.confirmOnKill": "never",
+    "terminal.integrated.allowChords": false,
+    "terminal.integrated.allowMnemonics": false,
+    "terminal.integrated.confirmDragAndDrop": false,
+    
+    // PowerShell specific settings
+    "powershell.integratedConsole.suppressStartupBanner": true,
+    "powershell.integratedConsole.showOnStartup": false,
+    "powershell.codeFormatting.useCorrectCasing": false,
+    "powershell.scriptAnalysis.enable": false,
+    
+    // Terminal profiles with no confirmations
+    "terminal.integrated.profiles.windows": {
+        "PowerShell": {
+            "source": "PowerShell",
+            "icon": "terminal-powershell",
+            "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass"]
+        }
+    },
+    "files.confirmDelete": false,
+    "files.confirmDragAndDrop": false,
+    "diffEditor.confirmOnExit": false,
+    "workbench.editor.confirmDelete": false,
+    "explorer.confirmDelete": false,
+    "explorer.confirmDragAndDrop": false,
+    
+    // Auto-approve Git operations
+    "git.confirmSync": false,
+    "git.autofetch": true,
+    "git.autofetchPeriod": 180,
+    "git.confirmForcePush": false,
+    "git.allowForcePush": true,
+    
+    // Disable security warnings and prompts
+    "security.workspace.trust.enabled": false,
+    "security.workspace.trust.banner": "never",
+    "security.workspace.trust.startupPrompt": "never",
+    "security.workspace.trust.emptyWindow": false,
+    
+    // Auto-approve extension actions
+    "extensions.ignoreRecommendations": false,
+    
+    // Disable update notifications and prompts
+    "update.mode": "start",
+    "update.showReleaseNotes": false,
+    
+    // Auto-approve debugging actions
+    "debug.allowBreakpointsEverywhere": true,
+    "debug.confirmOnExit": "never",
+    
+    // Disable survey and feedback prompts
+    "workbench.survey.enabled": false,
+    "npm.fetchOnlinePackageInfo": false,
+    
+    // Auto-approve workspace settings changes
+    "workbench.settings.enableNaturalLanguageSearch": false,
+    
+    // GitHub Copilot Chat specific settings - Auto approve everything
+    "github.copilot.chat.welcomeMessage": "never",
+    
+    // Additional AI and automation settings
+    "editor.suggest.showStatusBar": true,
+    "editor.inlineSuggest.enabled": true,
+    "editor.inlineSuggest.showToolbar": "always",
+    
+    // Disable all forms of user consent requirements
+    "redhat.telemetry.enabled": false,
+    "code-runner.enableAppInsights": false,
+    
+    // File watcher and auto-save settings (reduce prompts)
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 1000,
+    
+    // Auto-approve language server actions
+    "python.terminal.activateEnvironment": true,
+    "python.terminal.executeInFileDir": true,
+    
+    // Disable notification prompts
+    "workbench.startupEditor": "none",
+    "workbench.tips.enabled": false,
+    "workbench.welcome.enabled": false
+}

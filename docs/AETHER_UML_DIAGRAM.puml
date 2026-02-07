@@ -1,0 +1,374 @@
+@startuml Aether System Architecture
+
+' ============================================
+' MAIN APPLICATION
+' ============================================
+
+package "Main Application" {
+    class Main {
+        +main()
+        +start_application()
+    }
+    
+    class MainWindow {
+        -hardware_monitor: HardwareMonitor
+        -metrics_worker: MetricsWorker
+        -tray_icon: TrayIconthe
+        -controller_manager: ControllerManager
+        -controller_enabled: bool
+        -controller_mode: str
+        -pages: dict
+        -nav_buttons: dict
+        -current_page: str
+        +init_ui()
+        +init_controller()
+        +init_metrics_worker()
+        +init_tray_icon()
+        +switch_page(page_key)
+        +_controller_navigate_up()
+        +_controller_navigate_down()
+        +_controller_navigate_left()
+        +_controller_navigate_right()
+        +_controller_confirm()
+        +_controller_cancel()
+        +_delegate_to_page(method_name)
+    }
+}
+
+' ============================================
+' CONTROLLER SYSTEM
+' ============================================
+
+package "Controller System" {
+    class ControllerManager <<QThread>> {
+        -controller: pygame.Joystick
+        -running: bool
+        -deadzone: float
+        -previous_input: ControllerInput
+        +start_polling()
+        +stop_polling()
+        +is_connected(): bool
+        +get_controller_name(): str
+        +vibrate(left, right, duration)
+        -_poll_controller()
+        -_emit_changes(current_input)
+        <<signals>>
+        +button_pressed(int)
+        +button_released(int)
+        +navigate_up()
+        +navigate_down()
+        +navigate_left()
+        +navigate_right()
+        +action_confirm()
+        +action_cancel()
+        +action_menu()
+        +trigger_moved(float, float)
+    }
+    
+    enum ControllerButton {
+        A = 0
+        B = 1
+        X = 2
+        Y = 3
+        LB = 4
+        RB = 5
+        BACK = 6
+        START = 7
+    }
+    
+    class ControllerInput {
+        +left_stick_x: float
+        +left_stick_y: float
+        +right_stick_x: float
+        +right_stick_y: float
+        +left_trigger: float
+        +right_trigger: float
+        +buttons: dict
+        +dpad: tuple
+    }
+    
+    class ControllerNavigationMixin {
+        -_controller_focusable_widgets: list
+        -_controller_current_focus_index: int
+        +init_controller_navigation()
+        +rebuild_focusable_list()
+        +navigate_up()
+        +navigate_down()
+        +navigate_left()
+        +navigate_right()
+        +controller_confirm()
+        +controller_cancel()
+        -_find_focusable_widgets(widget)
+        -_focus_current_widget()
+        -_highlight_widget(widget)
+    }
+}
+
+' ============================================
+' UI PAGES
+' ============================================
+
+package "UI Pages" {
+    abstract class BasePage <<QWidget>> {
+        +init_ui()
+        +showEvent(event)
+    }
+    
+    class ModernDashboardPage {
+        -hardware_monitor: HardwareMonitor
+        -cpu_card: MultiStatCard
+        -ram_card: MultiStatCard
+        -gpu_cards: list
+        -storage_cards: list
+        +init_ui()
+        +update_metrics(metrics)
+        +_handle_cleanup_action()
+    }
+    
+    class AppsContent {
+        -tweak_engine: EnhancedTweakEngine
+        -installed_apps_thread: Thread
+        -search_thread: Thread
+        -tab_widget: QTabWidget
+        -installed_table: QTableWidget
+        -search_results_table: QTableWidget
+        -winget_packages: list
+        -completer: QCompleter
+        +init_ui()
+        +refresh_installed_apps()
+        +search_winget_packages()
+        +install_selected_app()
+        +uninstall_selected_app()
+        +load_winget_autocomplete()
+        <<signals>>
+        +update_installed_apps_signal
+        +update_search_results_signal
+    }
+    
+    class ModernTweaksContent {
+        -tweak_engine: EnhancedTweakEngine
+        -all_tweaks: list
+        -filtered_tweaks: list
+        -current_category: str
+        -grid_layout: QGridLayout
+        -category_buttons: dict
+        +init_ui()
+        +load_tweaks()
+        +filter_tweaks()
+        +apply_selected_tweaks()
+        +reset_all_tweaks()
+    }
+    
+    class CleanupContent {
+        +init_ui()
+        +start_cleanup()
+    }
+    
+    class NetworkContent {
+        +init_ui()
+        +apply_network_settings()
+    }
+    
+    class ReportsContent {
+        +init_ui()
+        +generate_report()
+    }
+    
+    class SettingsContent {
+        +init_ui()
+        +save_settings()
+    }
+}
+
+' ============================================
+' CORE ENGINE
+' ============================================
+
+package "Core Engine" {
+    class EnhancedTweakEngine {
+        -database_path: str
+        -tweaks: list
+        +load_tweaks_from_database(path): list
+        +execute_tweak(tweak_data): TweakResult
+        +validate_tweak(tweak_data): bool
+        -_execute_registry_tweak(tweak)
+        -_execute_command_tweak(tweak)
+        -_execute_file_tweak(tweak)
+    }
+    
+    enum TweakStatus {
+        SUCCESS
+        FAILED
+        SKIPPED
+        PENDING
+    }
+    
+    class TweakResult {
+        +status: TweakStatus
+        +output: str
+        +error: str
+    }
+    
+    class CleanupEngine {
+        +scan_temp_files(): int
+        +clean_temp_files()
+        +scan_logs(): int
+        +clean_logs()
+        +empty_recycle_bin()
+    }
+    
+    class HardwareMonitor {
+        +get_cpu_usage(): float
+        +get_ram_usage(): dict
+        +get_gpu_info(): list
+        +get_storage_info(): list
+        +get_network_stats(): dict
+    }
+    
+    class MemoryManager {
+        +optimize_memory()
+        +clear_standby_list()
+    }
+    
+    class RegistryTweaks {
+        +apply_registry_tweak(path, key, value)
+        +read_registry_value(path, key)
+        +backup_registry(path)
+    }
+}
+
+' ============================================
+' THEME SYSTEM
+' ============================================
+
+package "Theme System" {
+    class ModernTheme {
+        +{static} BG_PRIMARY: str
+        +{static} BG_SECONDARY: str
+        +{static} TEXT_PRIMARY: str
+        +{static} TEXT_SECONDARY: str
+        +{static} ACCENT_BLUE: str
+        +{static} ACCENT_GREEN: str
+        +{static} ACCENT_RED: str
+        +{static} FONT_FAMILY: str
+        +{static} get_button_style(type): str
+        +{static} get_card_style(): str
+    }
+    
+    class ThemeManager {
+        -current_theme: str
+        +apply_theme(widget)
+        +switch_theme(theme_name)
+    }
+}
+
+' ============================================
+' WORKER THREADS
+' ============================================
+
+package "Worker Threads" {
+    class MetricsWorker <<QThread>> {
+        -running: bool
+        -hardware_monitor: HardwareMonitor
+        +run()
+        +stop()
+        <<signals>>
+        +metrics_updated(dict)
+    }
+    
+    class AppTweakExecutionWorker <<QThread>> {
+        -tweaks_to_execute: list
+        -engine: EnhancedTweakEngine
+        +run()
+        <<signals>>
+        +progress_updated(str, int)
+        +tweak_completed(str, str, str)
+        +execution_finished()
+    }
+}
+
+' ============================================
+' RELATIONSHIPS
+' ============================================
+
+Main --> MainWindow : creates
+
+MainWindow --> ModernDashboardPage : contains
+MainWindow --> AppsContent : contains
+MainWindow --> ModernTweaksContent : contains
+MainWindow --> CleanupContent : contains
+MainWindow --> NetworkContent : contains
+MainWindow --> ReportsContent : contains
+MainWindow --> SettingsContent : contains
+MainWindow --> ControllerManager : uses
+MainWindow --> HardwareMonitor : uses
+MainWindow --> MetricsWorker : uses
+MainWindow --> ThemeManager : uses
+
+ControllerManager --> ControllerButton : uses
+ControllerManager --> ControllerInput : emits
+ControllerManager ..> MainWindow : signals
+
+BasePage <|-- ModernDashboardPage
+BasePage <|-- AppsContent
+BasePage <|-- ModernTweaksContent
+BasePage <|-- CleanupContent
+BasePage <|-- NetworkContent
+BasePage <|-- ReportsContent
+BasePage <|-- SettingsContent
+
+ControllerNavigationMixin <|.. AppsContent : implements
+ControllerNavigationMixin <|.. ModernTweaksContent : implements
+ControllerNavigationMixin <|.. ModernDashboardPage : implements
+
+AppsContent --> EnhancedTweakEngine : uses
+AppsContent --> AppTweakExecutionWorker : creates
+
+ModernTweaksContent --> EnhancedTweakEngine : uses
+ModernTweaksContent --> AppTweakExecutionWorker : creates
+
+EnhancedTweakEngine --> TweakStatus : uses
+EnhancedTweakEngine --> TweakResult : returns
+EnhancedTweakEngine --> RegistryTweaks : uses
+
+ModernDashboardPage --> HardwareMonitor : uses
+ModernDashboardPage --> CleanupEngine : uses
+
+MetricsWorker --> HardwareMonitor : polls
+MetricsWorker ..> MainWindow : signals
+
+ThemeManager --> ModernTheme : uses
+MainWindow --> ModernTheme : applies
+
+' ============================================
+' NOTES
+' ============================================
+
+note right of ControllerManager
+  Polls Xbox controller at 60 FPS
+  Emits Qt signals for navigation
+  Supports haptic feedback
+end note
+
+note right of ControllerNavigationMixin
+  Universal navigation for ALL widgets
+  Automatically finds focusable elements
+  Provides green border highlight
+  Works with buttons, fields, tables, etc.
+end note
+
+note right of EnhancedTweakEngine
+  Executes registry, command, and file tweaks
+  Validates before execution
+  Returns detailed results
+  Supports rollback
+end note
+
+note right of MainWindow
+  Central hub for all pages
+  Manages controller delegation
+  Routes navigation to active page
+  Handles page switching
+end note
+
+@enduml

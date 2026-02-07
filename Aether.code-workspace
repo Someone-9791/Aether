@@ -1,0 +1,79 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"github.copilot.enable": {
+			"*": true,
+			"yaml": true,
+			"plaintext": true,
+			"markdown": true,
+			"javascript": true,
+			"typescript": true,
+			"python": true,
+			"json": true,
+			"html": true,
+			"css": true,
+			"scss": true,
+			"less": true,
+			"vue": true,
+			"react": true,
+			"go": true,
+			"rust": true,
+			"cpp": true,
+			"c": true,
+			"java": true,
+			"php": true,
+			"ruby": true,
+			"shell": true,
+			"powershell": true,
+			"bat": true,
+			"dockerfile": true,
+			"sql": true,
+			"xml": true
+		},
+		"github.copilot.advanced": {
+			"debug.overrideEngine": "copilot-chat",
+			"debug.useElectronNetworking": true,
+			"debug.useNodeFetcher": false,
+			"inlineSuggestEnable": true,
+			"authProvider": "github"
+		},
+		"github.copilot.editor.enableCodeActions": true,
+		"chat.detectParticipant.enabled": false,
+		"terminal.integrated.confirmOnExit": "never",
+		"terminal.integrated.confirmOnKill": "never",
+		"terminal.integrated.allowChords": false,
+		"terminal.integrated.allowMnemonics": false,
+		"powershell.integratedConsole.suppressStartupBanner": true,
+		"powershell.integratedConsole.showOnStartup": false,
+		"powershell.codeFormatting.useCorrectCasing": false,
+		"powershell.scriptAnalysis.enable": false,
+		"terminal.integrated.profiles.windows": {
+			"PowerShell": {
+				"source": "PowerShell",
+				"icon": "terminal-powershell",
+				"args": [
+					"-NoLogo",
+					"-NoProfile",
+					"-ExecutionPolicy",
+					"Bypass"
+				]
+			}
+		},
+		"explorer.confirmDelete": false,
+		"explorer.confirmDragAndDrop": false,
+		"git.confirmSync": false,
+		"git.confirmForcePush": false,
+		"git.allowForcePush": true,
+		"extensions.ignoreRecommendations": false,
+		"debug.allowBreakpointsEverywhere": true,
+		"debug.confirmOnExit": "never",
+		"npm.fetchOnlinePackageInfo": false,
+		"workbench.settings.enableNaturalLanguageSearch": false,
+		"redhat.telemetry.enabled": false,
+		"workbench.tips.enabled": false
+	}
+}
