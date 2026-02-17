@@ -99,7 +99,7 @@ def main():
         app.setApplicationName("Aether")
         app.setApplicationVersion("1.0.0")
         # Set application icon for taskbar and process
-        icon_path = Path(__file__).parent.parent.parent / "assets" / "logo" / "Aether_logo.png"
+        icon_path = Path(__file__).parent.parent.parent / "assets" / "images" / "Aether_logo.png"
         if icon_path.exists():
             app_icon = QIcon(QPixmap(str(icon_path)))
             app.setWindowIcon(app_icon)
@@ -107,16 +107,30 @@ def main():
         # Create splash screen
         splash = AetherSplashScreen()
         
+        # Show splash screen first
+        splash.show_splash()
+        app.processEvents()  # Process events to ensure splash appears
+        
         # Create components (this can happen while splash is showing)
         hardware_monitor = UnifiedHardwareMonitor()
         
         # Create main window but don't show it yet
         main_window = MainWindow(hardware_monitor)
         
-        # TEMPORARY: Skip splash screen and show window directly
-        main_window.show()
-        main_window.raise_()
-        main_window.activateWindow()
+        # Start deferred hardware cache initialization in background (non-blocking)
+        hardware_monitor.start_deferred_initialization()
+        
+        # Signal splash that loading is complete
+        splash.finish_loading()
+        
+        # Connect splash finished signal to show main window
+        def show_main_window():
+            splash.finish(main_window)  # Close splash when showing main window
+            main_window.show()
+            main_window.raise_()
+            main_window.activateWindow()
+        
+        splash.splash_finished.connect(show_main_window)
 
         # Start the application event loop
         exit_code = app.exec()

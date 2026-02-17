@@ -1,0 +1,7 @@
+
+# PyInstaller build artifacts
+src/aether/build/
+src/aether/dist/
+src/aether/*.spec
+src/aether/__pycache__/
+*.pyc

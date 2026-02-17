@@ -11,12 +11,14 @@ class AetherSplashScreen(QSplashScreen):
 
     def __init__(self):
         super().__init__()
+        self._show_time = None
+        self._min_duration_ms = 800
         self.setup_splash_screen()
 
     def setup_splash_screen(self):
         """Setup the splash screen with logo and styling."""
-        # Load the transparent logo
-        logo_path = os.path.join(os.path.dirname(__file__), "..", "logo", "Aether_logo.png")
+        # Load the transparent logo from assets/images
+        logo_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "images", "Aether_logo.png")
 
         if os.path.exists(logo_path):
             # Load the transparent PNG
@@ -63,6 +65,8 @@ class AetherSplashScreen(QSplashScreen):
 
     def show_splash(self):
         """Show the splash screen centered on the primary screen."""
+        from PySide6.QtCore import QDateTime
+        
         # Get the primary screen geometry
         primary_screen = QApplication.primaryScreen()
         screen_geometry = primary_screen.geometry()
@@ -77,7 +81,19 @@ class AetherSplashScreen(QSplashScreen):
 
         # Show the splash screen
         self.show()
+        
+        # Record show time for minimum duration calculation
+        self._show_time = QDateTime.currentMSecsSinceEpoch()
 
-        # Simulate loading and emit finished signal
-        from PySide6.QtCore import QTimer
-        QTimer.singleShot(3000, self.splash_finished.emit)  # 3 second splash
+    def finish_loading(self):
+        """Signal that loading is complete - splash will close after minimum duration."""
+        from PySide6.QtCore import QTimer, QDateTime
+        
+        if self._show_time is None:
+            self._show_time = QDateTime.currentMSecsSinceEpoch()
+        
+        elapsed = QDateTime.currentMSecsSinceEpoch() - self._show_time
+        remaining = max(0, self._min_duration_ms - elapsed)
+        
+        # Close splash after ensuring minimum display time
+        QTimer.singleShot(int(remaining), self.splash_finished.emit)

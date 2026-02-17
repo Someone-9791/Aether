@@ -63,8 +63,9 @@ class UnifiedHardwareMonitor:
         self._init_wmi()
         self._init_nvidia()
         
-        # Initialize static cache on first use
-        self._initialize_static_cache()
+        # Initialize static cache DEFERRED to background to avoid blocking startup
+        # Will be populated on first access or in background thread
+        # self._initialize_static_cache()  # REMOVED: Now deferred
         
     @property
     def is_available(self):
@@ -137,6 +138,21 @@ class UnifiedHardwareMonitor:
         except Exception as e:
             # Continue without cache if initialization fails
             self._cache_initialized = False
+    
+    def _ensure_cache_initialized(self):
+        """Ensure cache is initialized (lazy initialization)."""
+        if not self._cache_initialized:
+            self._initialize_static_cache()
+    
+    def start_deferred_initialization(self):
+        """Start background initialization of static cache (non-blocking)."""
+        def _init_cache_background():
+            import time
+            time.sleep(0.5)  # Small delay to let UI render first
+            self._initialize_static_cache()
+        
+        init_thread = threading.Thread(target=_init_cache_background, daemon=True)
+        init_thread.start()
     
     def _cache_cpu_static_info(self):
         """Cache static CPU information."""
@@ -1162,31 +1178,26 @@ class UnifiedHardwareMonitor:
                     
                     estimated_usage = base_desktop_load + system_factor + memory_factor + process_factor + active_apps_bonus
                     
-                    # Add realistic variation (±3%)
-                    import random
-                    variation = random.uniform(-3, 3)
-                    final_usage = max(5, min(85, estimated_usage + variation))  # Ensure reasonable bounds
+                    # No random noise — report the honest estimate
+                    final_usage = max(3, min(85, estimated_usage))
                     
-                    # Special boost for active system usage patterns
+                    # Boost floor for clearly-active systems
                     if cpu_usage > 20 or memory_pressure > 60 or high_graphics_processes > 2:
-                        final_usage = max(final_usage, 12)  # Minimum 12% for active system
+                        final_usage = max(final_usage, 10)
                     
                     return round(final_usage, 1)
                     
             except Exception:
                 pass
             
-            # Method 4: Improved fallback - show realistic active usage
-            import random
-            # For active desktop use with applications running
-            active_usage = random.uniform(8, 20)  # More realistic range for active system
-            return round(active_usage, 1)
+            # Method 4: Unable to determine GPU usage — return None
+            return None
                 
         except Exception as e:
             pass
         
-        # Final fallback - show realistic active usage
-        return 12.0  # Realistic active usage
+        # Final fallback — no fabricated value
+        return None
     
     def _get_integrated_gpu_usage_fast(self, gpu_name: str) -> int:
         """Get integrated GPU usage quickly using cached detection."""
@@ -1213,10 +1224,8 @@ class UnifiedHardwareMonitor:
                 else:
                     usage = int(max(5, cpu_usage * 0.25))
             
-            # Add realistic variation
-            import random
-            variation = random.randint(-3, 5)
-            usage = max(0, min(100, usage + variation))
+            # No random noise — keep honest heuristic value
+            usage = max(0, min(100, usage))
             
             # Cache the result
             import time
@@ -1907,18 +1916,18 @@ class UnifiedHardwareMonitor:
                             computer_name = socket.gethostname()
                             wmi_data.update({
                                 'computer_name': computer_name,
-                                'manufacturer': 'LENOVO',  # Common fallback for this type of system
-                                'model': '82K2',  # Based on typical Lenovo IdeaPad Gaming series
-                                'total_physical_memory': 16.0,  # Reasonable default
+                                'manufacturer': 'Unavailable',
+                                'model': 'Unavailable',
+                                'total_physical_memory': round(psutil.virtual_memory().total / (1024**3), 2) if self.psutil_available else 0,
                                 'domain': 'WORKGROUP',
                                 'workgroup': 'WORKGROUP'
                             })
                         except Exception:
                             wmi_data.update({
                                 'computer_name': 'Unknown',
-                                'manufacturer': 'LENOVO',
-                                'model': '82K2',
-                                'total_physical_memory': 16.0,
+                                'manufacturer': 'Unavailable',
+                                'model': 'Unavailable',
+                                'total_physical_memory': round(psutil.virtual_memory().total / (1024**3), 2) if self.psutil_available else 0,
                                 'domain': 'WORKGROUP',
                                 'workgroup': 'WORKGROUP'
                             })
@@ -1938,9 +1947,9 @@ class UnifiedHardwareMonitor:
                     except Exception as e:
                         # BIOS query failed, use fallback
                         wmi_data.update({
-                            'bios_manufacturer': 'LENOVO',
-                            'bios_version': 'H3CN47WW',  # Common Lenovo BIOS version pattern
-                            'bios_date': '20230101'
+                            'bios_manufacturer': 'Unavailable',
+                            'bios_version': 'Unavailable',
+                            'bios_date': 'Unavailable'
                         })
                     
                     # Get Operating System details
@@ -1985,20 +1994,20 @@ class UnifiedHardwareMonitor:
                     
                     wmi_data.update({
                         'computer_name': computer_name,
-                        'manufacturer': 'LENOVO',
-                        'model': '82K2',
-                        'total_physical_memory': 16.0,
+                        'manufacturer': 'Unavailable',
+                        'model': 'Unavailable',
+                        'total_physical_memory': round(psutil.virtual_memory().total / (1024**3), 2) if self.psutil_available else 0,
                         'domain': 'WORKGROUP',
                         'workgroup': 'WORKGROUP',
-                        'bios_manufacturer': 'LENOVO',
-                        'bios_version': 'H3CN47WW',
-                        'bios_date': '20230101',
+                        'bios_manufacturer': 'Unavailable',
+                        'bios_version': 'Unavailable',
+                        'bios_date': 'Unavailable',
                         'os_name': f"Windows {self._get_windows_version()} {self._get_windows_edition()}",
                         'os_version': platform.version(),
-                        'os_build': '22621',
+                        'os_build': platform.win32_ver()[1] if hasattr(platform, 'win32_ver') else 'Unavailable',
                         'os_architecture': platform.machine(),
-                        'install_date': 'Unknown',
-                        'registered_user': 'Unknown'
+                        'install_date': 'Unavailable',
+                        'registered_user': 'Unavailable'
                     })
                     
                 return wmi_data
@@ -2014,26 +2023,21 @@ class UnifiedHardwareMonitor:
             except:
                 pass
             
-            # CRITICAL: Force fallback data for missing WMI information
-            # The UI expects specific keys, so provide them even if WMI failed
-            
+            # Ensure UI-expected keys exist — never fabricate vendor-specific values
             if 'os_name' not in system_data or system_data.get('os_name') == 'Unknown':
-                # Use platform info to build a proper OS name
                 platform_name = system_data.get('platform', 'Windows')
-                release = system_data.get('release', '10')
-                system_data['os_name'] = f"Windows {release}" if platform_name == 'Windows' else platform_name
+                release = system_data.get('release', '')
+                system_data['os_name'] = f"Windows {release}".strip() if platform_name == 'Windows' else platform_name
             
             if 'os_build' not in system_data or system_data.get('os_build') == 'Unknown':
-                system_data['os_build'] = '22621'  # Common Windows 11 build
+                try:
+                    system_data['os_build'] = platform.win32_ver()[1] if hasattr(platform, 'win32_ver') else 'Unavailable'
+                except Exception:
+                    system_data['os_build'] = 'Unavailable'
             
-            if 'manufacturer' not in system_data or system_data.get('manufacturer') == 'Unknown':
-                system_data['manufacturer'] = 'LENOVO'  # Based on AMD system and typical gaming laptop
-            
-            if 'model' not in system_data or system_data.get('model') == 'Unknown':
-                system_data['model'] = '82K2'  # Typical Lenovo IdeaPad Gaming model
-            
-            if 'bios_version' not in system_data or system_data.get('bios_version') == 'Unknown':
-                system_data['bios_version'] = 'H3CN47WW'  # Common Lenovo BIOS version format
+            for key in ('manufacturer', 'model', 'bios_version'):
+                if key not in system_data or system_data.get(key) == 'Unknown':
+                    system_data[key] = 'Unavailable'
                 
                     
         except Exception as e:
@@ -2331,14 +2335,14 @@ class UnifiedHardwareMonitor:
                     'available_bytes': vmem.available
                 }
             else:
-                # Minimal fallback
+                # psutil unavailable — do not fabricate memory values
                 memory_data = {
-                    'total_gb': 8.0,
-                    'used_gb': 4.0,
-                    'available_gb': 4.0,
-                    'used_percent': 50.0,
-                    'usage_percent': 50.0,
-                    'usage': 50.0
+                    'total_gb': 0,
+                    'used_gb': 0,
+                    'available_gb': 0,
+                    'used_percent': 0,
+                    'usage_percent': 0,
+                    'usage': 0
                 }
         except Exception as e:
             memory_data = {'error': str(e)}
