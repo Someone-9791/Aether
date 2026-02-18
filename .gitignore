@@ -5,3 +5,15 @@ src/aether/dist/
 src/aether/*.spec
 src/aether/__pycache__/
 *.pyc
+
+# Runtime data and logs
+src/aether/data/
+src/aether/logs/
+logs/
+
+# User-specific config
+config/aether_settings.json
+
+# Python cache files
+**/__pycache__/
+**/*.pyc
