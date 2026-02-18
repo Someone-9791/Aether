@@ -1,17 +1,23 @@
 """
 Cleanup Content Page for Aether
+Modern redesign with AetherTheme styling
 """
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QProgressBar, QTextEdit, QCheckBox, QScrollArea,
     QListWidget, QListWidgetItem, QFrame, QGridLayout,
-    QButtonGroup, QSizePolicy
+    QButtonGroup, QSizePolicy, QGraphicsDropShadowEffect, QMessageBox
 )
 from PySide6.QtCore import Qt, QThread, Signal, QTimer
-from PySide6.QtGui import QFont
-from .theme import AetherStyle
+from PySide6.QtGui import QFont, QColor
+from .aether_theme import AetherTheme
 from .controller_navigation import ControllerNavigationMixin
+from core.cleanup_engine import CleanupEngine
+from core.tweak_executor import is_admin
+import logging
+
+logger = logging.getLogger("aether.cleanup_content")
 
 
 class CleanupWorker(QThread):
@@ -34,6 +40,7 @@ class CleanupWorker(QThread):
             engine = CleanupEngine()
 
             total_cleaned = 0
+            total_failed = 0
             results = {}
 
             # Simulate progress for different cleanup types
@@ -46,27 +53,50 @@ class CleanupWorker(QThread):
                 # Run specific cleanup based on type
                 if cleanup_type == "temp_files":
                     result = engine.cleanup_temp_files()
-                elif cleanup_type == "cache":
+                elif cleanup_type == "system_cache":
                     result = engine.cleanup_cache()
-                elif cleanup_type == "logs":
+                elif cleanup_type == "log_files":
                     result = engine.cleanup_logs()
                 elif cleanup_type == "recycle_bin":
                     result = engine.empty_recycle_bin()
+                elif cleanup_type == "browser_cache":
+                    result = engine.cleanup_browser_cache()
+                elif cleanup_type == "browser_cookies":
+                    result = engine.cleanup_browser_cookies()
+                elif cleanup_type == "browser_history":
+                    result = engine.cleanup_browser_history()
+                elif cleanup_type == "recent_docs":
+                    result = engine.cleanup_recent_docs()
+                elif cleanup_type == "run_history":
+                    result = engine.cleanup_run_history()
+                elif cleanup_type == "dns_cache":
+                    result = engine.flush_dns_cache()
+                elif cleanup_type == "thumbnail_cache":
+                    result = engine.cleanup_thumbnail_cache()
+                elif cleanup_type == "memory_dumps":
+                    result = engine.cleanup_memory_dumps()
                 else:
-                    result = 0
+                    # Not yet implemented
+                    result = {'cleaned': 0, 'failed': 0}
 
                 results[cleanup_type] = result
-                total_cleaned += result
+                # Handle both old int format and new dict format
+                if isinstance(result, dict):
+                    total_cleaned += result.get('cleaned', 0)
+                    total_failed += result.get('failed', 0)
+                else:
+                    total_cleaned += result
 
             self.progress_updated.emit(100, "Cleanup completed!")
-            self.cleanup_finished.emit(results)
+            # Emit both total cleaned and total failed
+            self.cleanup_finished.emit({'total_cleaned': total_cleaned, 'total_failed': total_failed, 'details': results})
 
         except Exception as e:
             self.progress_updated.emit(0, f"Error: {str(e)}")
 
 
 class CleanupCard(QFrame):
-    """Individual cleanup option card widget."""
+    """Individual cleanup option card widget with Aether styling."""
     toggled = Signal(str, bool)
     
     def __init__(self, data):
@@ -76,22 +106,29 @@ class CleanupCard(QFrame):
         
     def init_ui(self):
         """Initialize the card UI."""
-        self.setFixedHeight(120)
-        self.setStyleSheet("""
-            CleanupCard {
-                background-color: #2b2b2b;
-                border: 1px solid #3c3c3c;
-                border-radius: 8px;
+        self.setFixedHeight(130)
+        self.setStyleSheet(f"""
+            CleanupCard {{
+                background-color: {AetherTheme.SURFACE_DEFAULT};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_LG}px;
                 margin: 4px;
-            }
-            CleanupCard:hover {
-                background-color: #353535;
-                border-color: #0078d4;
-            }
+            }}
+            CleanupCard:hover {{
+                background-color: {AetherTheme.SURFACE_HOVER};
+                border-color: {AetherTheme.BORDER_ACCENT};
+            }}
         """)
         
+        # Add shadow effect
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(12)
+        shadow.setColor(QColor(0, 0, 0, 30))
+        shadow.setOffset(0, 4)
+        self.setGraphicsEffect(shadow)
+        
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(8)
         
         # Header with checkbox and title
@@ -101,43 +138,59 @@ class CleanupCard(QFrame):
         self.checkbox = QCheckBox()
         self.checkbox.setChecked(self.data.get('enabled', True))
         self.checkbox.toggled.connect(lambda checked: self.toggled.emit(self.data['id'], checked))
-        self.checkbox.setStyleSheet("""
-            QCheckBox::indicator {
-                width: 18px; height: 18px;
-            }
-            QCheckBox::indicator:unchecked {
-                background-color: #404040;
-                border: 2px solid #606060;
-                border-radius: 3px;
-            }
-            QCheckBox::indicator:checked {
-                background-color: #0078d4;
-                border: 2px solid #0078d4;
-                border-radius: 3px;
-            }
+        self.checkbox.setStyleSheet(f"""
+            QCheckBox::indicator {{
+                width: 20px; height: 20px;
+                border-radius: 4px;
+            }}
+            QCheckBox::indicator:unchecked {{
+                background-color: {AetherTheme.BG_TERTIARY};
+                border: 2px solid {AetherTheme.BORDER_DEFAULT};
+            }}
+            QCheckBox::indicator:unchecked:hover {{
+                border-color: {AetherTheme.AETHER_BLUE};
+            }}
+            QCheckBox::indicator:checked {{
+                background-color: {AetherTheme.AETHER_BLUE};
+                border: 2px solid {AetherTheme.AETHER_BLUE};
+            }}
         """)
         header.addWidget(self.checkbox)
         
         title = QLabel(f"{self.data['icon']} {self.data['name']}")
-        title.setStyleSheet("color: white; font-weight: bold; font-size: 14px;")
+        title.setStyleSheet(f"""
+            color: {AetherTheme.TEXT_PRIMARY}; 
+            font-weight: {AetherTheme.WEIGHT_SEMIBOLD}; 
+            font-size: {AetherTheme.FONT_SIZE_BODY}px;
+        """)
         title.setWordWrap(True)
         header.addWidget(title, 1)
         layout.addLayout(header)
         
         # Description
         desc = QLabel(self.data['description'])
-        desc.setStyleSheet("color: #cccccc; font-size: 11px;")
+        desc.setStyleSheet(f"""
+            color: {AetherTheme.TEXT_TERTIARY}; 
+            font-size: {AetherTheme.FONT_SIZE_SMALL}px;
+        """)
         desc.setWordWrap(True)
         desc.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout.addWidget(desc)
         
         # Risk badge
-        risk_colors = {'safe': '#00aa00', 'caution': '#ffaa00', 'advanced': '#ff4444'}
+        risk_colors = {
+            'safe': AetherTheme.ACCENT_TEAL, 
+            'caution': AetherTheme.ACCENT_AMBER, 
+            'advanced': AetherTheme.ACCENT_ROSE
+        }
         risk_badge = QLabel(self.data['risk_level'].title())
         risk_badge.setStyleSheet(f"""
             background-color: {risk_colors[self.data['risk_level']]};
-            color: white; padding: 2px 8px; border-radius: 8px;
-            font-size: 9px; font-weight: bold;
+            color: {AetherTheme.BG_PRIMARY}; 
+            padding: 3px 10px; 
+            border-radius: 10px;
+            font-size: {AetherTheme.FONT_SIZE_CAPTION}px; 
+            font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
         """)
         risk_badge.setMaximumWidth(80)
         risk_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -163,25 +216,32 @@ class CleanupContent(QWidget, ControllerNavigationMixin):
         self.load_cleanup_options()
 
     def init_ui(self):
-        """Initialize the comprehensive card-based UI."""
+        """Initialize the comprehensive card-based UI with Aether styling."""
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(20)
+        layout.setContentsMargins(32, 32, 32, 32)
+        layout.setSpacing(24)
 
-        # Title
-        title = QLabel("🧹 System Cleanup")
-        title.setFont(QFont("Segoe UI", 28, QFont.Weight.Bold))
-        title.setStyleSheet("color: white; margin-bottom: 8px;")
-        layout.addWidget(title)
+        # Title section
+        title_section = QVBoxLayout()
+        title_section.setSpacing(8)
+        
+        title = QLabel("System Cleanup")
+        title.setFont(QFont(AetherTheme.FONT_FAMILY, AetherTheme.FONT_SIZE_TITLE, QFont.Weight.Bold))
+        title.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY};")
+        title_section.addWidget(title)
 
         # Subtitle with dynamic count
-        self.subtitle = QLabel("Comprehensive cleanup with card-based UI • 12 cleanup options")
-        self.subtitle.setStyleSheet("color: #00ff00; font-size: 16px; font-weight: bold; margin-bottom: 16px;")
-        layout.addWidget(self.subtitle)
+        self.subtitle = QLabel("Remove temporary files, caches, and free up disk space")
+        self.subtitle.setStyleSheet(f"""
+            color: {AetherTheme.TEXT_SECONDARY}; 
+            font-size: {AetherTheme.FONT_SIZE_BODY}px;
+        """)
+        title_section.addWidget(self.subtitle)
+        layout.addLayout(title_section)
 
         # Category filter buttons
         cat_layout = QHBoxLayout()
-        cat_layout.setSpacing(12)
+        cat_layout.setSpacing(8)
         
         self.category_buttons = QButtonGroup()
         categories = [("All", "all"), ("System", "system"), ("Browser", "browser"), 
@@ -190,21 +250,31 @@ class CleanupContent(QWidget, ControllerNavigationMixin):
         for i, (name, cat_id) in enumerate(categories):
             btn = QPushButton(name)
             btn.setCheckable(True)
-            btn.setStyleSheet("""
-                QPushButton {
-                    background-color: #404040; color: white; border: 1px solid #606060;
-                    padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: bold;
+            btn.setStyleSheet(f"""
+                QPushButton {{
+                    background-color: {AetherTheme.BG_TERTIARY}; 
+                    color: {AetherTheme.TEXT_SECONDARY}; 
+                    border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                    padding: 10px 20px; 
+                    border-radius: {AetherTheme.RADIUS_FULL}px; 
+                    font-size: {AetherTheme.FONT_SIZE_SMALL}px; 
+                    font-weight: {AetherTheme.WEIGHT_MEDIUM};
                     min-width: 80px;
-                }
-                QPushButton:checked { 
-                    background-color: #0078d4; border-color: #0078d4; 
-                }
-                QPushButton:hover { 
-                    background-color: #4a4a4a; 
-                }
-                QPushButton:checked:hover { 
-                    background-color: #106ebe; 
-                }
+                }}
+                QPushButton:checked {{ 
+                    background-color: {AetherTheme.AETHER_BLUE}; 
+                    border-color: {AetherTheme.AETHER_BLUE};
+                    color: {AetherTheme.BG_PRIMARY};
+                }}
+                QPushButton:hover {{ 
+                    background-color: {AetherTheme.SURFACE_HOVER};
+                    color: {AetherTheme.TEXT_PRIMARY};
+                    border-color: {AetherTheme.BORDER_ACCENT}; 
+                }}
+                QPushButton:checked:hover {{ 
+                    background-color: {AetherTheme.AETHER_BLUE_LIGHT};
+                    color: {AetherTheme.BG_PRIMARY};
+                }}
             """)
             if cat_id == "all":
                 btn.setChecked(True)
@@ -219,66 +289,77 @@ class CleanupContent(QWidget, ControllerNavigationMixin):
         controls = QHBoxLayout()
         controls.setSpacing(12)
         
-        select_all = QPushButton("✅ Select All")
-        select_all.setStyleSheet("""
-            QPushButton { 
-                background-color: #404040; color: white; border: 1px solid #606060;
-                padding: 12px 20px; border-radius: 8px; font-weight: bold;
-            }
-            QPushButton:hover { background-color: #4a4a4a; }
+        select_all = QPushButton("✓ Select All")
+        select_all.setStyleSheet(f"""
+            QPushButton {{ 
+                background-color: transparent; 
+                color: {AetherTheme.TEXT_SECONDARY}; 
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                padding: 10px 16px; 
+                border-radius: {AetherTheme.RADIUS_MD}px; 
+                font-weight: {AetherTheme.WEIGHT_MEDIUM};
+            }}
+            QPushButton:hover {{ 
+                background-color: {AetherTheme.SURFACE_HOVER};
+                color: {AetherTheme.TEXT_PRIMARY};
+                border-color: {AetherTheme.BORDER_ACCENT};
+            }}
         """)
         select_all.clicked.connect(self.select_all)
         controls.addWidget(select_all)
         
-        select_none = QPushButton("❌ Select None")
-        select_none.setStyleSheet("""
-            QPushButton { 
-                background-color: #404040; color: white; border: 1px solid #606060;
-                padding: 12px 20px; border-radius: 8px; font-weight: bold;
-            }
-            QPushButton:hover { background-color: #4a4a4a; }
+        select_none = QPushButton("✕ Clear All")
+        select_none.setStyleSheet(f"""
+            QPushButton {{ 
+                background-color: transparent; 
+                color: {AetherTheme.TEXT_SECONDARY}; 
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                padding: 10px 16px; 
+                border-radius: {AetherTheme.RADIUS_MD}px; 
+                font-weight: {AetherTheme.WEIGHT_MEDIUM};
+            }}
+            QPushButton:hover {{ 
+                background-color: {AetherTheme.SURFACE_HOVER};
+                color: {AetherTheme.TEXT_PRIMARY};
+                border-color: {AetherTheme.BORDER_ACCENT};
+            }}
         """)
         select_none.clicked.connect(self.select_none)
         controls.addWidget(select_none)
         
         controls.addStretch()
         
-        self.start_btn = QPushButton("🧹 Start Cleanup")
-        self.start_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #0078d4; color: white; border: none;
-                padding: 15px 30px; border-radius: 10px; font-weight: bold; font-size: 16px;
-            }
-            QPushButton:hover { background-color: #106ebe; }
-            QPushButton:disabled { background-color: #555555; color: #999999; }
-        """)
+        self.start_btn = QPushButton("Start Cleanup")
+        self.start_btn.setStyleSheet(AetherTheme.get_button_style("primary"))
+        self.start_btn.setMinimumWidth(160)
+        self.start_btn.setMinimumHeight(44)
         self.start_btn.clicked.connect(self.start_cleanup)
         controls.addWidget(self.start_btn)
         layout.addLayout(controls)
 
         # Progress section (hidden initially)
-        self.progress_widget = QWidget()
+        self.progress_widget = QFrame()
+        self.progress_widget.setStyleSheet(f"""
+            QFrame {{
+                background-color: {AetherTheme.SURFACE_DEFAULT};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_LG}px;
+                padding: 16px;
+            }}
+        """)
         prog_layout = QVBoxLayout(self.progress_widget)
-        prog_layout.setContentsMargins(0, 0, 0, 0)
+        prog_layout.setContentsMargins(16, 16, 16, 16)
         
         self.progress_bar = QProgressBar()
-        self.progress_bar.setStyleSheet("""
-            QProgressBar {
-                border: 2px solid #404040;
-                border-radius: 8px;
-                text-align: center;
-                background-color: #2b2b2b;
-                height: 25px;
-            }
-            QProgressBar::chunk {
-                background-color: #0078d4;
-                border-radius: 6px;
-            }
-        """)
+        self.progress_bar.setStyleSheet(AetherTheme.get_progress_style())
         prog_layout.addWidget(self.progress_bar)
         
         self.progress_label = QLabel("Ready to clean...")
-        self.progress_label.setStyleSheet("color: #cccccc; font-size: 14px; margin-top: 8px;")
+        self.progress_label.setStyleSheet(f"""
+            color: {AetherTheme.TEXT_SECONDARY}; 
+            font-size: {AetherTheme.FONT_SIZE_BODY}px; 
+            margin-top: 8px;
+        """)
         self.progress_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         prog_layout.addWidget(self.progress_label)
         
@@ -289,23 +370,32 @@ class CleanupContent(QWidget, ControllerNavigationMixin):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setStyleSheet("""
-            QScrollArea { 
+        scroll.setStyleSheet(f"""
+            QScrollArea {{ 
                 border: none; 
                 background: transparent; 
-            }
-            QScrollBar:vertical {
-                background: #404040;
-                width: 12px;
-                border-radius: 6px;
-            }
-            QScrollBar::handle:vertical {
-                background: #606060;
-                border-radius: 6px;
-            }
+            }}
+            QScrollBar:vertical {{
+                background: {AetherTheme.BG_SECONDARY};
+                width: 8px;
+                border-radius: 4px;
+                margin: 4px 2px;
+            }}
+            QScrollBar::handle:vertical {{
+                background: {AetherTheme.BORDER_DEFAULT};
+                border-radius: 4px;
+                min-height: 30px;
+            }}
+            QScrollBar::handle:vertical:hover {{
+                background: {AetherTheme.TEXT_TERTIARY};
+            }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+                height: 0px;
+            }}
         """)
         
         self.grid_widget = QWidget()
+        self.grid_widget.setStyleSheet("background: transparent;")
         self.grid_layout = QGridLayout(self.grid_widget)
         self.grid_layout.setSpacing(16)
         self.grid_layout.setContentsMargins(0, 0, 0, 0)
@@ -315,98 +405,41 @@ class CleanupContent(QWidget, ControllerNavigationMixin):
         layout.addWidget(scroll)
 
         # Results section (hidden initially)
-        self.results_widget = QWidget()
+        self.results_widget = QFrame()
+        self.results_widget.setStyleSheet(f"""
+            QFrame {{
+                background-color: {AetherTheme.SURFACE_DEFAULT};
+                border: 1px solid {AetherTheme.ACCENT_TEAL};
+                border-radius: {AetherTheme.RADIUS_LG}px;
+            }}
+        """)
         res_layout = QVBoxLayout(self.results_widget)
-        res_layout.setContentsMargins(0, 0, 0, 0)
+        res_layout.setContentsMargins(20, 20, 20, 20)
         
-        res_title = QLabel("🎉 Cleanup Results")
-        res_title.setStyleSheet("color: white; font-weight: bold; font-size: 18px; margin-bottom: 8px;")
+        res_title = QLabel("✓ Cleanup Complete")
+        res_title.setStyleSheet(f"""
+            color: {AetherTheme.ACCENT_TEAL}; 
+            font-weight: {AetherTheme.WEIGHT_SEMIBOLD}; 
+            font-size: {AetherTheme.FONT_SIZE_SUBHEADING}px;
+        """)
         res_layout.addWidget(res_title)
         
         self.results_text = QTextEdit()
         self.results_text.setReadOnly(True)
         self.results_text.setMaximumHeight(120)
-        self.results_text.setStyleSheet("""
-            QTextEdit {
-                background-color: #2b2b2b;
-                border: 1px solid #404040;
-                border-radius: 8px;
-                color: white;
-                padding: 12px;
-                font-size: 13px;
-            }
+        self.results_text.setStyleSheet(f"""
+            QTextEdit {{
+                background-color: transparent;
+                border: none;
+                color: {AetherTheme.TEXT_SECONDARY};
+                padding: 8px 0;
+                font-size: {AetherTheme.FONT_SIZE_BODY}px;
+            }}
         """)
         res_layout.addWidget(self.results_text)
         
         self.results_widget.hide()
         layout.addWidget(self.results_widget)
-
-        # Cleanup options
-        cleanup_group = AetherStyle.create_group_box("Cleanup Options")
-        cleanup_layout = QVBoxLayout(cleanup_group)
-
-        self.cleanup_list = QListWidget()
-        self.cleanup_list.setAlternatingRowColors(True)
-        self.cleanup_list.setStyleSheet(AetherStyle.get_list_widget_style())
-        cleanup_layout.addWidget(self.cleanup_list)
-
-        # Control buttons
-        button_layout = QHBoxLayout()
-        button_layout.addStretch()
-
-        self.start_btn = AetherStyle.create_primary_button("Start Cleanup")
-        self.start_btn.clicked.connect(self.start_cleanup)
-        button_layout.addWidget(self.start_btn)
-
-        self.stop_btn = AetherStyle.create_secondary_button("Stop")
-        self.stop_btn.setEnabled(False)
-        self.stop_btn.clicked.connect(self.stop_cleanup)
-        button_layout.addWidget(self.stop_btn)
-
-        self.refresh_btn = AetherStyle.create_secondary_button("Refresh")
-        self.refresh_btn.clicked.connect(self.load_cleanup_options)
-        button_layout.addWidget(self.refresh_btn)
-
-        button_layout.addStretch()
-
-        cleanup_layout.addLayout(button_layout)
-
-        layout.addWidget(cleanup_group)
-
-        # Progress area
-        progress_group = AetherStyle.create_group_box("Progress")
-        progress_layout = QVBoxLayout(progress_group)
-
-        self.progress_bar = QProgressBar()
-        self.progress_bar.setRange(0, 100)
-        self.progress_bar.setValue(0)
-        self.progress_bar.setStyleSheet(AetherStyle.get_progress_bar_style())
-        progress_layout.addWidget(self.progress_bar)
-
-        self.status_label = QLabel("Ready to start cleanup")
-        self.status_label.setFont(AetherStyle.SUBTITLE_FONT)
-        self.status_label.setStyleSheet(f"color: {AetherStyle.SECONDARY_TEXT};")
-        progress_layout.addWidget(self.status_label)
-
-        layout.addWidget(progress_group)
-
-        # Results area
-        results_group = AetherStyle.create_group_box("Results")
-        results_layout = QVBoxLayout(results_group)
-
-        self.results_text = QTextEdit()
-        self.results_text.setReadOnly(True)
-        self.results_text.setMaximumHeight(120)
-        self.results_text.setFont(AetherStyle.CODE_FONT)
-        self.results_text.setStyleSheet(AetherStyle.get_text_edit_style())
-        results_layout.addWidget(self.results_text)
-
-        layout.addWidget(results_group)
-
-        layout.addStretch()
-
-        # Load cleanup options
-        self.load_cleanup_options()
 
     def showEvent(self, event):
         """Rebuild focusable widget list when page is shown"""
@@ -512,6 +545,24 @@ class CleanupContent(QWidget, ControllerNavigationMixin):
             self.progress_widget.show()
             QTimer.singleShot(3000, self.progress_widget.hide)
             return
+        
+        # Show confirmation dialog
+        selected_count = len(selected_types)
+        selected_names = [self.cleanup_cards[card_id].data['name'] for card_id in selected_types]
+        
+        reply = QMessageBox.question(
+            self,
+            "Confirm Cleanup",
+            f"Delete {selected_count} selected items?\n\n"
+            f"Selected: {', '.join(selected_names[:3])}{'...' if selected_count > 3 else ''}\n\n"
+            f"⚠️ This action cannot be undone.\n\n"
+            f"{'⚠️ Some operations may require administrator privileges.' if not is_admin() else ''}",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        
+        if reply != QMessageBox.StandardButton.Yes:
+            return
 
         # Show progress and disable start button
         self.progress_widget.show()
@@ -546,26 +597,37 @@ class CleanupContent(QWidget, ControllerNavigationMixin):
         """Handle cleanup completion."""
         self.start_btn.setEnabled(True)
 
-        # Display results
-        total_cleaned = sum(results.values())
+        # Extract totals and details from new format
+        total_cleaned = results.get('total_cleaned', 0)
+        total_failed = results.get('total_failed', 0)
+        details = results.get('details', {})
         
         result_text = "🎉 Cleanup Complete!\n\n"
-        for cleanup_id, count in results.items():
+        for cleanup_id, count in details.items():
             if cleanup_id in self.cleanup_cards:
                 name = self.cleanup_cards[cleanup_id].data['name']
                 icon = self.cleanup_cards[cleanup_id].data['icon']
-                result_text += f"{icon} {name}: {count} items\n"
+                # Handle both old int format and new dict format
+                if isinstance(count, dict):
+                    cleaned = count.get('cleaned', 0)
+                    failed = count.get('failed', 0)
+                    result_text += f"{icon} {name}: {cleaned} cleaned"
+                    if failed > 0:
+                        result_text += f" ({failed} failed)"
+                    result_text += "\n"
+                else:
+                    result_text += f"{icon} {name}: {count} items\n"
         
-        result_text += f"\n✅ Total: {total_cleaned} items cleaned!\n"
-        result_text += f"💾 Estimated space freed: {total_cleaned * 1.2:.1f} MB"
+        result_text += f"\n✅ Total: {total_cleaned} items cleaned"
+        if total_failed > 0:
+            result_text += f"\n⚠️ Failed: {total_failed} items (locked or in use)"
+        result_text += f"\n💾 Estimated space freed: {total_cleaned * 1.2:.1f} MB"
         
         self.results_text.setText(result_text)
         self.results_widget.show()
         
         # Hide progress after a delay
         QTimer.singleShot(2000, self.progress_widget.hide)
-
-        result_text += f"\nTotal: {total_cleaned} items cleaned"
 
         self.results_text.setText(result_text)
         self.status_label.setText(f"Cleanup completed! {total_cleaned} items removed")

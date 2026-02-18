@@ -1,6 +1,6 @@
 """
 Apps Content Page for Aether
-Enhanced Applications Monitor with card-based UI
+Enhanced Applications Monitor with card-based UI and AetherTheme styling
 """
 
 from PySide6.QtWidgets import (
@@ -9,12 +9,14 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QGridLayout,
     QButtonGroup, QSizePolicy, QCheckBox, QTableWidget, 
     QTableWidgetItem, QHeaderView, QMessageBox, QLineEdit,
-    QTabWidget, QGroupBox, QTreeWidget, QTreeWidgetItem
+    QTabWidget, QGroupBox, QTreeWidget, QTreeWidgetItem,
+    QGraphicsDropShadowEffect
 )
 from PySide6.QtCore import Qt, QTimer, QThread, Signal
-from PySide6.QtGui import QFont
-from .theme import AetherStyle
+from PySide6.QtGui import QFont, QColor
+from .aether_theme import AetherTheme
 from core.enhanced_tweak_engine import EnhancedTweakEngine, TweakStatus
+from core.tweak_executor import is_admin
 from .controller_navigation import ControllerNavigationMixin
 import winreg
 import subprocess
@@ -22,10 +24,14 @@ import threading
 import os
 import json
 import time
+import shlex
+import logging
+
+logger = logging.getLogger("aether.apps_content")
 
 
 class AppCard(QFrame):
-    """Individual application management card widget."""
+    """Individual application management card widget with Aether styling."""
     action_triggered = Signal(str, dict)
     
     def __init__(self, data):
@@ -36,21 +42,28 @@ class AppCard(QFrame):
     def init_ui(self):
         """Initialize the card UI."""
         self.setFixedHeight(160)
-        self.setStyleSheet("""
-            AppCard {
-                background-color: #2b2b2b;
-                border: 1px solid #3c3c3c;
-                border-radius: 8px;
+        self.setStyleSheet(f"""
+            AppCard {{
+                background-color: {AetherTheme.SURFACE_DEFAULT};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_LG}px;
                 margin: 4px;
-            }
-            AppCard:hover {
-                background-color: #353535;
-                border-color: #0078d4;
-            }
+            }}
+            AppCard:hover {{
+                background-color: {AetherTheme.SURFACE_HOVER};
+                border-color: {AetherTheme.BORDER_ACCENT};
+            }}
         """)
         
+        # Add shadow effect
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(12)
+        shadow.setColor(QColor(0, 0, 0, 30))
+        shadow.setOffset(0, 4)
+        self.setGraphicsEffect(shadow)
+        
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(8)
         
         # Header with icon and title
@@ -58,19 +71,31 @@ class AppCard(QFrame):
         header.setSpacing(12)
         
         title = QLabel(f"{self.data['icon']} {self.data['name']}")
-        title.setStyleSheet("color: white; font-weight: bold; font-size: 14px;")
+        title.setStyleSheet(f"""
+            color: {AetherTheme.TEXT_PRIMARY}; 
+            font-weight: {AetherTheme.WEIGHT_BOLD}; 
+            font-size: {AetherTheme.FONT_SIZE_BODY}px;
+        """)
         title.setWordWrap(True)
         header.addWidget(title, 1)
         
         # Status indicator
         if 'status' in self.data:
             status = QLabel(self.data['status'])
-            status_colors = {'Available': '#00aa00', 'Installed': '#0078d4', 'Running': '#ffaa00', 'Disabled': '#666666'}
-            color = status_colors.get(self.data['status'], '#666666')
+            status_colors = {
+                'Available': AetherTheme.ACCENT_TEAL, 
+                'Installed': AetherTheme.AETHER_BLUE, 
+                'Running': AetherTheme.ACCENT_AMBER, 
+                'Disabled': AetherTheme.TEXT_TERTIARY
+            }
+            color = status_colors.get(self.data['status'], AetherTheme.TEXT_TERTIARY)
             status.setStyleSheet(f"""
                 background-color: {color};
-                color: white; padding: 4px 8px; border-radius: 10px;
-                font-size: 9px; font-weight: bold;
+                color: {AetherTheme.BG_PRIMARY}; 
+                padding: 4px 10px; 
+                border-radius: 10px;
+                font-size: {AetherTheme.FONT_SIZE_CAPTION}px; 
+                font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
             """)
             status.setMaximumWidth(80)
             status.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -80,7 +105,10 @@ class AppCard(QFrame):
         
         # Description
         desc = QLabel(self.data['description'])
-        desc.setStyleSheet("color: #cccccc; font-size: 11px;")
+        desc.setStyleSheet(f"""
+            color: {AetherTheme.TEXT_TERTIARY}; 
+            font-size: {AetherTheme.FONT_SIZE_SMALL}px;
+        """)
         desc.setWordWrap(True)
         desc.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout.addWidget(desc)
@@ -91,28 +119,46 @@ class AppCard(QFrame):
         
         if 'primary_action' in self.data:
             primary_btn = QPushButton(self.data['primary_action'])
-            primary_btn.setStyleSheet("""
-                QPushButton {
-                    background-color: #0078d4; color: white; border: none;
-                    padding: 6px 12px; border-radius: 4px; font-weight: bold;
-                    font-size: 11px;
-                }
-                QPushButton:hover { background-color: #106ebe; }
-                QPushButton:pressed { background-color: #005a9e; }
+            primary_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background-color: {AetherTheme.AETHER_BLUE}; 
+                    color: #ffffff; 
+                    border: none;
+                    padding: 6px 14px; 
+                    border-radius: {AetherTheme.RADIUS_SM}px; 
+                    font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
+                    font-size: {AetherTheme.FONT_SIZE_SMALL}px;
+                }}
+                QPushButton:hover {{ 
+                    background-color: #4ea7ff;  /* +6% explicit */
+                }}
+                QPushButton:pressed {{ 
+                    background-color: #2a7fd9;  /* -6% explicit */
+                }}
             """)
             primary_btn.clicked.connect(lambda: self.action_triggered.emit('primary', self.data))
             button_layout.addWidget(primary_btn)
         
         if 'secondary_action' in self.data:
             secondary_btn = QPushButton(self.data['secondary_action'])
-            secondary_btn.setStyleSheet("""
-                QPushButton {
-                    background-color: #404040; color: white; border: 1px solid #606060;
-                    padding: 6px 12px; border-radius: 4px; font-weight: bold;
-                    font-size: 11px;
-                }
-                QPushButton:hover { background-color: #505050; }
-                QPushButton:pressed { background-color: #303030; }
+            secondary_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background-color: {AetherTheme.SURFACE_DEFAULT}; 
+                    color: {AetherTheme.TEXT_SECONDARY}; 
+                    border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                    padding: 6px 12px; 
+                    border-radius: {AetherTheme.RADIUS_SM}px; 
+                    font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
+                    font-size: {AetherTheme.FONT_SIZE_SMALL}px;
+                }}
+                QPushButton:hover {{ 
+                    background-color: {AetherTheme.SURFACE_DEFAULT};  /* SAME - no darkening */
+                    color: {AetherTheme.TEXT_PRIMARY};
+                    border: 1px solid {AetherTheme.BORDER_ACCENT};
+                }}
+                QPushButton:pressed {{ 
+                    background-color: #30353e;  /* Slightly darker */
+                }}
             """)
             secondary_btn.clicked.connect(lambda: self.action_triggered.emit('secondary', self.data))
             button_layout.addWidget(secondary_btn)
@@ -212,38 +258,38 @@ class AppsContent(QWidget, ControllerNavigationMixin):
 
         # Title
         title = QLabel("📱 Applications Manager")
-        title.setFont(QFont("Segoe UI", 28, QFont.Weight.Bold))
-        title.setStyleSheet("color: white; margin-bottom: 8px;")
+        title.setFont(QFont(AetherTheme.FONT_FAMILY, AetherTheme.FONT_SIZE_TITLE, QFont.Weight.Bold))
+        title.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; margin-bottom: 8px;")
         layout.addWidget(title)
 
         # Subtitle
         self.subtitle = QLabel("Manage installed applications and install new software")
-        self.subtitle.setStyleSheet("color: #888888; font-size: 14px; margin-bottom: 16px;")
+        self.subtitle.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-size: {AetherTheme.FONT_SIZE_BODY}px; margin-bottom: 16px;")
         layout.addWidget(self.subtitle)
 
         # Tab widget
         self.tab_widget = QTabWidget()
-        self.tab_widget.setStyleSheet("""
-            QTabWidget::pane {
-                border: 1px solid #3c3c3c;
-                background-color: #1e1e1e;
+        self.tab_widget.setStyleSheet(f"""
+            QTabWidget::pane {{
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                background-color: {AetherTheme.BG_SECONDARY};
                 border-radius: 4px;
-            }
-            QTabBar::tab {
-                background-color: #2b2b2b;
-                color: #cccccc;
+            }}
+            QTabBar::tab {{
+                background-color: {AetherTheme.BG_TERTIARY};
+                color: {AetherTheme.TEXT_SECONDARY};
                 padding: 10px 20px;
                 margin-right: 2px;
                 border-top-left-radius: 4px;
                 border-top-right-radius: 4px;
-            }
-            QTabBar::tab:selected {
-                background-color: #0078d4;
-                color: white;
-            }
-            QTabBar::tab:hover {
-                background-color: #3c3c3c;
-            }
+            }}
+            QTabBar::tab:selected {{
+                background-color: {AetherTheme.AETHER_BLUE};
+                color: {AetherTheme.BG_PRIMARY};
+            }}
+            QTabBar::tab:hover {{
+                background-color: {AetherTheme.BG_ELEVATED};
+            }}
         """)
         layout.addWidget(self.tab_widget)
 
@@ -255,25 +301,25 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         self.progress_bar = QProgressBar()
         self.progress_bar.setVisible(False)
         self.progress_bar.setRange(0, 0)  # Indeterminate progress
-        self.progress_bar.setStyleSheet("""
-            QProgressBar {
-                border: 1px solid #3c3c3c;
+        self.progress_bar.setStyleSheet(f"""
+            QProgressBar {{
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
                 border-radius: 4px;
-                background-color: #2b2b2b;
-                color: white;
+                background-color: {AetherTheme.BG_TERTIARY};
+                color: {AetherTheme.TEXT_PRIMARY};
                 text-align: center;
                 height: 20px;
-            }
-            QProgressBar::chunk {
-                background-color: #0078d4;
+            }}
+            QProgressBar::chunk {{
+                background-color: {AetherTheme.AETHER_BLUE};
                 border-radius: 3px;
-            }
+            }}
         """)
         layout.addWidget(self.progress_bar)
 
         # Status label
         self.status_label = QLabel("Ready")
-        self.status_label.setStyleSheet("color: #888888; font-size: 12px;")
+        self.status_label.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-size: {AetherTheme.FONT_SIZE_SMALL}px;")
         layout.addWidget(self.status_label)
 
     def setup_uninstall_tab(self):
@@ -286,22 +332,22 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         # Search/Filter
         search_layout = QHBoxLayout()
         search_label = QLabel("Filter:")
-        search_label.setStyleSheet("color: #cccccc; font-weight: bold;")
+        search_label.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-weight: {AetherTheme.WEIGHT_SEMIBOLD};")
         search_layout.addWidget(search_label)
 
         self.installed_search = QLineEdit()
         self.installed_search.setPlaceholderText("Type to filter applications...")
-        self.installed_search.setStyleSheet("""
-            QLineEdit {
-                background-color: #2b2b2b;
-                border: 1px solid #3c3c3c;
-                border-radius: 4px;
+        self.installed_search.setStyleSheet(f"""
+            QLineEdit {{
+                background-color: {AetherTheme.BG_TERTIARY};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_MD}px;
                 padding: 8px;
-                color: white;
-            }
-            QLineEdit:focus {
-                border-color: #0078d4;
-            }
+                color: {AetherTheme.TEXT_PRIMARY};
+            }}
+            QLineEdit:focus {{
+                border-color: {AetherTheme.AETHER_BLUE};
+            }}
         """)
         self.installed_search.textChanged.connect(self.filter_installed_apps)
         search_layout.addWidget(self.installed_search)
@@ -313,77 +359,60 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         self.installed_table.setColumnCount(4)
         self.installed_table.setHorizontalHeaderLabels(["Application", "Version", "Publisher", "Install Date"])
         self.installed_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.installed_table.setAlternatingRowColors(True)
+        self.installed_table.setAlternatingRowColors(False)
         self.installed_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.installed_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        self.installed_table.setStyleSheet("""
-            QTableWidget {
-                background-color: #1e1e1e;
-                alternate-background-color: #252525;
-                color: white;
-                gridline-color: #3c3c3c;
-                border: 1px solid #3c3c3c;
-                border-radius: 4px;
-            }
-            QTableWidget::item {
-                padding: 8px;
-            }
-            QTableWidget::item:selected {
-                background-color: #0078d4;
-            }
-            QHeaderView::section {
-                background-color: #2b2b2b;
-                color: white;
-                padding: 8px;
-                border: none;
-                font-weight: bold;
-            }
-        """)
+        self.installed_table.setShowGrid(False)
+        self.installed_table.setStyleSheet(AetherTheme.get_table_style())
         layout.addWidget(self.installed_table)
 
         # Control buttons
         button_layout = QHBoxLayout()
 
         self.refresh_installed_btn = QPushButton("🔄 Refresh List")
-        self.refresh_installed_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #0078d4;
-                color: white;
+        self.refresh_installed_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {AetherTheme.AETHER_BLUE};
+                color: #ffffff;
                 border: none;
                 padding: 10px 20px;
-                border-radius: 4px;
-                font-weight: bold;
-            }
-            QPushButton:hover {
-                background-color: #106ebe;
-            }
-            QPushButton:pressed {
-                background-color: #005a9e;
-            }
+                border-radius: {AetherTheme.RADIUS_MD}px;
+                font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
+            }}
+            QPushButton:hover {{
+                background-color: #4ea7ff;  /* +6% explicit */
+            }}
+            QPushButton:pressed {{
+                background-color: #2a7fd9;  /* -6% explicit */
+            }}
         """)
         self.refresh_installed_btn.clicked.connect(self.refresh_installed_apps)
         button_layout.addWidget(self.refresh_installed_btn)
 
         self.uninstall_btn = QPushButton("❌ Uninstall Selected")
-        self.uninstall_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #d13438;
-                color: white;
-                border: none;
+        self.uninstall_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: #373d47;  /* Lighter dark gray for visibility */
+                color: #c97373;  /* Muted red text */
+                border: 1px solid rgba(201, 115, 115, 0.35);
                 padding: 10px 20px;
-                border-radius: 4px;
-                font-weight: bold;
-            }
-            QPushButton:hover {
-                background-color: #a02c2f;
-            }
-            QPushButton:pressed {
-                background-color: #7d2426;
-            }
-            QPushButton:disabled {
-                background-color: #555555;
-                color: #999999;
-            }
+                border-radius: {AetherTheme.RADIUS_MD}px;
+                font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
+            }}
+            QPushButton:hover {{
+                background-color: #373d47;  /* SAME - NO darkening */
+                color: #d68585;  /* Brighter red */
+                border: 1px solid rgba(214, 133, 133, 0.55);
+            }}
+            QPushButton:pressed {{
+                background-color: #30353e;  /* Slightly darker */
+                color: #d68585;
+            }}
+            QPushButton:disabled {{
+                background-color: {AetherTheme.BG_TERTIARY};
+                color: {AetherTheme.TEXT_DISABLED};
+                border: 1px solid {AetherTheme.BORDER_SUBTLE};
+            }}
         """)
         self.uninstall_btn.clicked.connect(self.uninstall_selected_app)
         self.uninstall_btn.setEnabled(False)
@@ -408,18 +437,18 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         search_layout = QHBoxLayout()
         self.install_search = QLineEdit()
         self.install_search.setPlaceholderText("Search for applications to install (e.g., Chrome, Firefox, VS Code)...")
-        self.install_search.setStyleSheet("""
-            QLineEdit {
-                background-color: #2b2b2b;
-                border: 1px solid #3c3c3c;
-                border-radius: 4px;
+        self.install_search.setStyleSheet(f"""
+            QLineEdit {{
+                background-color: {AetherTheme.BG_TERTIARY};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_MD}px;
                 padding: 10px;
-                color: white;
-                font-size: 13px;
-            }
-            QLineEdit:focus {
-                border-color: #0078d4;
-            }
+                color: {AetherTheme.TEXT_PRIMARY};
+                font-size: {AetherTheme.FONT_SIZE_BODY}px;
+            }}
+            QLineEdit:focus {{
+                border-color: {AetherTheme.AETHER_BLUE};
+            }}
         """)
         
         # Connect enter key to search
@@ -427,18 +456,21 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         search_layout.addWidget(self.install_search)
 
         search_btn = QPushButton("🔍 Search")
-        search_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #0078d4;
-                color: white;
+        search_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {AetherTheme.AETHER_BLUE};
+                color: #ffffff;
                 border: none;
                 padding: 10px 24px;
-                border-radius: 4px;
-                font-weight: bold;
-            }
-            QPushButton:hover {
-                background-color: #106ebe;
-            }
+                border-radius: {AetherTheme.RADIUS_MD}px;
+                font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
+            }}
+            QPushButton:hover {{
+                background-color: #4ea7ff;
+            }}
+            QPushButton:pressed {{
+                background-color: #2a7fd9;
+            }}
         """)
         search_btn.clicked.connect(self.search_winget_packages)
         search_layout.addWidget(search_btn)
@@ -452,57 +484,36 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         self.search_results_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.search_results_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.search_results_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
-        self.search_results_table.setAlternatingRowColors(True)
+        self.search_results_table.setAlternatingRowColors(False)
         self.search_results_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.search_results_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
-        self.search_results_table.setStyleSheet("""
-            QTableWidget {
-                background-color: #1e1e1e;
-                alternate-background-color: #252525;
-                color: white;
-                gridline-color: #3c3c3c;
-                border: 1px solid #3c3c3c;
-                border-radius: 4px;
-            }
-            QTableWidget::item {
-                padding: 8px;
-            }
-            QTableWidget::item:selected {
-                background-color: #0078d4;
-            }
-            QHeaderView::section {
-                background-color: #2b2b2b;
-                color: white;
-                padding: 8px;
-                border: none;
-                font-weight: bold;
-            }
-        """)
+        self.search_results_table.setShowGrid(False)
+        self.search_results_table.setStyleSheet(AetherTheme.get_table_style())
         layout.addWidget(self.search_results_table)
 
         # Control buttons
         button_layout = QHBoxLayout()
 
         self.install_selected_btn = QPushButton("📥 Install Selected")
-        self.install_selected_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #107c10;
-                color: white;
+        self.install_selected_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {AetherTheme.ACCENT_TEAL};
+                color: #ffffff;
                 border: none;
                 padding: 10px 20px;
-                border-radius: 4px;
-                font-weight: bold;
-            }
-            QPushButton:hover {
-                background-color: #0e6b0e;
-            }
-            QPushButton:pressed {
-                background-color: #0c5a0c;
-            }
-            QPushButton:disabled {
-                background-color: #555555;
-                color: #999999;
-            }
+                border-radius: {AetherTheme.RADIUS_MD}px;
+                font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
+            }}
+            QPushButton:hover {{
+                background-color: #5cc4b0;  /* +6% explicit */
+            }}
+            QPushButton:pressed {{
+                background-color: #3a9688;  /* -6% explicit */
+            }}
+            QPushButton:disabled {{
+                background-color: {AetherTheme.BG_TERTIARY};
+                color: {AetherTheme.TEXT_DISABLED};
+            }}
         """)
         self.install_selected_btn.clicked.connect(self.install_selected_package)
         self.install_selected_btn.setEnabled(False)
@@ -511,18 +522,21 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         button_layout.addStretch()
 
         self.upgrade_all_btn = QPushButton("⬆️ Update All Apps")
-        self.upgrade_all_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #0078d4;
-                color: white;
+        self.upgrade_all_btn.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {AetherTheme.AETHER_BLUE};
+                color: #ffffff;
                 border: none;
                 padding: 10px 20px;
-                border-radius: 4px;
-                font-weight: bold;
-            }
-            QPushButton:hover {
-                background-color: #106ebe;
-            }
+                border-radius: {AetherTheme.RADIUS_MD}px;
+                font-weight: {AetherTheme.WEIGHT_SEMIBOLD};
+            }}
+            QPushButton:hover {{
+                background-color: #4ea7ff;
+            }}
+            QPushButton:pressed {{
+                background-color: #2a7fd9;
+            }}
         """)
         self.upgrade_all_btn.clicked.connect(self.upgrade_all_packages)
         button_layout.addWidget(self.upgrade_all_btn)
@@ -531,22 +545,22 @@ class AppsContent(QWidget, ControllerNavigationMixin):
 
         # Installation log
         log_label = QLabel("Installation Log:")
-        log_label.setStyleSheet("color: #cccccc; font-weight: bold; margin-top: 8px;")
+        log_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; margin-top: 8px;")
         layout.addWidget(log_label)
 
         self.install_log = QTextEdit()
         self.install_log.setReadOnly(True)
         self.install_log.setMaximumHeight(120)
-        self.install_log.setStyleSheet("""
-            QTextEdit {
-                background-color: #1a1a1a;
-                border: 1px solid #3c3c3c;
-                border-radius: 4px;
-                color: #cccccc;
+        self.install_log.setStyleSheet(f"""
+            QTextEdit {{
+                background-color: {AetherTheme.BG_PRIMARY};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_MD}px;
+                color: {AetherTheme.TEXT_SECONDARY};
                 padding: 8px;
-                font-family: 'Consolas', 'Courier New', monospace;
-                font-size: 11px;
-            }
+                font-family: '{AetherTheme.FONT_MONO}', 'Consolas', monospace;
+                font-size: {AetherTheme.FONT_SIZE_SMALL}px;
+            }}
         """)
         layout.addWidget(self.install_log)
 
@@ -911,6 +925,9 @@ class AppsContent(QWidget, ControllerNavigationMixin):
         """Update the installed apps table (main thread)."""
         if not hasattr(self, 'installed_table'):
             return
+        
+        # Store app data for later use (e.g., uninstall)
+        self.installed_apps = apps
             
         self.installed_table.setRowCount(0)
 
@@ -945,7 +962,7 @@ class AppsContent(QWidget, ControllerNavigationMixin):
             try:
                 with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, reg_path) as key:
                     i = 0
-                    while i < 300:  # Further reduced limit for faster loading
+                    while True:  # No limit - scan all registry entries
                         try:
                             subkey = winreg.EnumKey(key, i)
 
@@ -1080,16 +1097,84 @@ class AppsContent(QWidget, ControllerNavigationMixin):
 
     def _perform_uninstall(self, row):
         """Perform the uninstall operation."""
+        success = False
+        error_msg = ""
+        
         try:
-            app_name = self.installed_table.item(row, 0).text()
-
-            # For now, we'll use a simple approach - in a real implementation,
-            # you'd parse the uninstall string and execute it properly
-            self.show_error_signal.emit(f"Uninstall functionality for '{app_name}' would be implemented here.\n\nIn a full implementation, this would execute the uninstall command from the registry.")
-
+            # Get app data from stored list
+            if not hasattr(self, 'installed_apps') or row >= len(self.installed_apps):
+                raise Exception("App data not found")
+            
+            app = self.installed_apps[row]
+            app_name = app.get('name', 'Unknown')
+            uninstall_string = app.get('uninstall_string')
+            
+            if not uninstall_string:
+                raise Exception(f"No uninstall information found for {app_name}")
+            
+            logger.info(f"Uninstalling {app_name} with: {uninstall_string}")
+            
+            # Check for admin privileges
+            if not is_admin():
+                self.show_error_signal.emit(
+                    f"Administrator privileges required to uninstall '{app_name}'.\n\n"
+                    f"Please restart Aether as administrator and try again."
+                )
+                return
+            
+            # Parse the uninstall string
+            # Common formats:
+            # - "C:\Path\uninstall.exe" /silent
+            # - MsiExec.exe /X{GUID}
+            # - rundll32.exe ...
+            
+            # Handle MsiExec specially (add silent flags)
+            if 'msiexec' in uninstall_string.lower():
+                # Add silent uninstall flags if not present
+                if '/quiet' not in uninstall_string.lower() and '/qn' not in uninstall_string.lower():
+                    uninstall_string += ' /qn /norestart'
+            
+            # Execute the uninstall command
+            # Use shell=True since uninstall strings often contain special paths
+            result = subprocess.run(
+                uninstall_string,
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=300  # 5 minute timeout
+            )
+            
+            # Check if uninstall succeeded
+            if result.returncode == 0:
+                success = True
+                logger.info(f"Successfully uninstalled {app_name}")
+            else:
+                # Some uninstallers return non-zero even on success
+                # Check common success codes
+                if result.returncode in [3010]:  # Reboot required but success
+                    success = True
+                    error_msg = f"Uninstall completed but may require a reboot."
+                else:
+                    error_msg = f"Uninstaller returned code {result.returncode}"
+                    if result.stderr:
+                        error_msg += f": {result.stderr[:200]}"
+            
+        except subprocess.TimeoutExpired:
+            error_msg = f"Uninstall operation timed out after 5 minutes"
+            logger.error(f"Timeout uninstalling {app_name}")
         except Exception as e:
-            self.show_error_signal.emit(f"Error uninstalling app: {e}")
+            error_msg = str(e)
+            logger.error(f"Error uninstalling {app_name}: {e}")
+        
         finally:
+            # Emit result signal on main thread
+            if success:
+                self.update_status_signal.emit(f"Successfully uninstalled {app_name}")
+                # Refresh the app list after successful uninstall
+                QTimer.singleShot(1000, self.refresh_installed_apps)
+            else:
+                self.show_error_signal.emit(f"Failed to uninstall '{app_name}': {error_msg}")
+            
             self._finish_uninstall()
 
     def _finish_uninstall(self):
@@ -1490,26 +1575,28 @@ class AppsContent(QWidget, ControllerNavigationMixin):
 
         # Header
         header = QLabel("Application Tweaks")
-        header.setFont(AetherStyle.GROUP_FONT)
-        header.setStyleSheet(f"color: {AetherStyle.TEXT_COLOR}; margin-bottom: 10px;")
+        header.setFont(QFont(AetherTheme.FONT_FAMILY, AetherTheme.FONT_SIZE_SUBHEADING, QFont.Weight.Medium))
+        header.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; margin-bottom: 10px;")
         layout.addWidget(header)
 
         # Description
         desc = QLabel("Optimize Windows applications and services")
-        desc.setFont(AetherStyle.SUBTITLE_FONT)
-        desc.setStyleSheet(f"color: {AetherStyle.SECONDARY_TEXT}; margin-bottom: 15px;")
+        desc.setFont(QFont(AetherTheme.FONT_FAMILY, AetherTheme.FONT_SIZE_BODY))
+        desc.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; margin-bottom: 15px;")
         layout.addWidget(desc)
 
         # Tweaks tree
         self.app_tweaks_tree = QTreeWidget()
         self.app_tweaks_tree.setHeaderLabel("App Tweaks (Select to apply)")
-        self.app_tweaks_tree.setAlternatingRowColors(True)
-        self.app_tweaks_tree.setStyleSheet(AetherStyle.get_tree_widget_style())
+        self.app_tweaks_tree.setAlternatingRowColors(False)
+        self.app_tweaks_tree.setStyleSheet(AetherTheme.get_tree_style())
         self.app_tweaks_tree.itemChanged.connect(self.on_app_tweak_selection_changed)
         layout.addWidget(self.app_tweaks_tree)
 
         # Apply button
-        self.apply_app_tweaks_btn = AetherStyle.create_primary_button("Apply Selected App Tweaks")
+        self.apply_app_tweaks_btn = QPushButton("Apply Selected App Tweaks")
+        self.apply_app_tweaks_btn.setStyleSheet(AetherTheme.get_button_style("primary"))
+        self.apply_app_tweaks_btn.setMinimumHeight(44)
         self.apply_app_tweaks_btn.clicked.connect(self.apply_selected_app_tweaks)
         self.apply_app_tweaks_btn.setEnabled(False)
         layout.addWidget(self.apply_app_tweaks_btn)

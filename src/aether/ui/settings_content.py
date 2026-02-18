@@ -1,16 +1,18 @@
 """
 Settings Content Page for Aether
+Modern design with AetherTheme styling
 """
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QCheckBox, QSpinBox,
     QPushButton, QHBoxLayout, QComboBox,
-    QFormLayout, QTabWidget, QTreeWidget, QTreeWidgetItem
+    QFormLayout, QTabWidget, QTreeWidget, QTreeWidgetItem, QFrame
 )
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QFont
-from .theme import AetherStyle
+from .aether_theme import AetherTheme
 from .controller_navigation import ControllerNavigationMixin
+from .updates_panel import UpdatesPanel
 from core.enhanced_tweak_engine import EnhancedTweakEngine, TweakStatus
 import os
 import json
@@ -18,6 +20,9 @@ import json
 
 class SettingsContent(QWidget, ControllerNavigationMixin):
     """Settings content page."""
+    
+    # Signal emitted when settings are saved (passes cpu_interval value)
+    settings_saved = Signal(dict)
 
     def __init__(self):
         super().__init__()
@@ -34,19 +39,26 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
     def init_ui(self):
         """Initialize the UI."""
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(AetherStyle.MARGIN_LARGE, AetherStyle.MARGIN_LARGE, AetherStyle.MARGIN_LARGE, AetherStyle.MARGIN_LARGE)
-        layout.setSpacing(AetherStyle.MARGIN_MEDIUM)
+        layout.setContentsMargins(32, 32, 32, 32)
+        layout.setSpacing(24)
 
-        # Title
-        title = AetherStyle.create_title_label("Settings")
-        layout.addWidget(title)
+        # Title section
+        title_section = QVBoxLayout()
+        title_section.setSpacing(8)
+        
+        title = QLabel("Settings")
+        title.setFont(QFont(AetherTheme.FONT_FAMILY, AetherTheme.FONT_SIZE_TITLE, QFont.Weight.Bold))
+        title.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY};")
+        title_section.addWidget(title)
 
-        # Subtitle
-        subtitle = AetherStyle.create_subtitle_label("Configure application preferences and behavior")
-        layout.addWidget(subtitle)
+        subtitle = QLabel("Configure application preferences and behavior")
+        subtitle.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
+        title_section.addWidget(subtitle)
+        layout.addLayout(title_section)
 
         # Tab widget for different settings categories
         self.tab_widget = QTabWidget()
+        self.tab_widget.setStyleSheet(AetherTheme.get_tab_style())
 
         # General settings tab
         self.tab_widget.addTab(self.create_general_tab(), "General")
@@ -60,12 +72,18 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
         # System Tweaks tab
         self.tab_widget.addTab(self.create_tweaks_tab(), "System Tweaks")
 
+        # Updates tab (tweak updater system)
+        self.updates_panel = UpdatesPanel()
+        self.tab_widget.addTab(self.updates_panel, "Updates")
+
         layout.addWidget(self.tab_widget)
 
         # Save button
         button_layout = QHBoxLayout()
 
-        self.save_btn = AetherStyle.create_primary_button("Save Settings")
+        self.save_btn = QPushButton("Save Settings")
+        self.save_btn.setStyleSheet(AetherTheme.get_button_style("primary"))
+        self.save_btn.setMinimumHeight(44)
         self.save_btn.clicked.connect(self.save_settings)
         button_layout.addWidget(self.save_btn)
 
@@ -73,48 +91,64 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
 
         layout.addLayout(button_layout)
 
-        # Results area
-        results_group = AetherStyle.create_group_box("Status")
-        results_layout = QVBoxLayout(results_group)
+        # Status area
+        status_frame = QFrame()
+        status_frame.setStyleSheet(f"""
+            QFrame {{
+                background-color: {AetherTheme.SURFACE_DEFAULT};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_LG}px;
+                padding: 16px;
+            }}
+        """)
+        status_layout = QVBoxLayout(status_frame)
 
-        from ui.dashboard import create_transparent_label
-        self.status_text = create_transparent_label("Configure your preferences using the tabs above. Click 'Save Settings' to apply changes.", f"color: {AetherStyle.SECONDARY_TEXT};")
+        self.status_text = QLabel("Configure your preferences using the tabs above. Click 'Save Settings' to apply changes.")
         self.status_text.setWordWrap(True)
-        self.status_text.setFont(AetherStyle.SUBTITLE_FONT)
-        results_layout.addWidget(self.status_text)
+        self.status_text.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
+        status_layout.addWidget(self.status_text)
 
-        layout.addWidget(results_group)
+        layout.addWidget(status_frame)
 
         layout.addStretch()
+
+    def _create_group(self, title):
+        """Create a styled group box"""
+        group = QFrame()
+        group.setStyleSheet(AetherTheme.get_groupbox_style().replace("QGroupBox", "QFrame"))
+        return group
 
     def create_general_tab(self):
         """Create the general settings tab."""
         tab = QWidget()
         layout = QVBoxLayout(tab)
+        layout.setSpacing(16)
 
         # Startup settings
-        startup_group = AetherStyle.create_group_box("Startup")
-        startup_layout = QVBoxLayout(startup_group)
+        startup_label = QLabel("Startup")
+        startup_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px; margin-top: 8px;")
+        layout.addWidget(startup_label)
 
         self.startup_checkbox = QCheckBox("Start Aether automatically with Windows")
+        self.startup_checkbox.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY};")
         self.minimize_checkbox = QCheckBox("Start minimized to system tray")
+        self.minimize_checkbox.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY};")
 
-        startup_layout.addWidget(self.startup_checkbox)
-        startup_layout.addWidget(self.minimize_checkbox)
-
-        layout.addWidget(startup_group)
+        layout.addWidget(self.startup_checkbox)
+        layout.addWidget(self.minimize_checkbox)
 
         # Update settings
-        update_group = AetherStyle.create_group_box("Updates")
-        update_layout = QVBoxLayout(update_group)
+        update_label = QLabel("Updates")
+        update_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px; margin-top: 16px;")
+        layout.addWidget(update_label)
 
         self.update_checkbox = QCheckBox("Check for updates automatically")
+        self.update_checkbox.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY};")
         self.beta_checkbox = QCheckBox("Include beta releases")
+        self.beta_checkbox.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY};")
 
-        update_layout.addWidget(self.update_checkbox)
-        update_layout.addWidget(self.beta_checkbox)
-
-        layout.addWidget(update_group)
+        layout.addWidget(self.update_checkbox)
+        layout.addWidget(self.beta_checkbox)
 
         layout.addStretch()
         return tab
@@ -123,37 +157,48 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
         """Create the monitoring settings tab."""
         tab = QWidget()
         layout = QVBoxLayout(tab)
+        layout.setSpacing(16)
 
         # Update intervals
-        intervals_group = AetherStyle.create_group_box("Update Intervals")
-        intervals_layout = QFormLayout(intervals_group)
+        intervals_label = QLabel("Update Intervals")
+        intervals_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
+        layout.addWidget(intervals_label)
+
+        intervals_layout = QFormLayout()
+        intervals_layout.setSpacing(12)
 
         self.cpu_interval = QSpinBox()
         self.cpu_interval.setRange(1, 60)
         self.cpu_interval.setSuffix(" seconds")
+        self.cpu_interval.setStyleSheet(AetherTheme.get_input_style().replace("QLineEdit", "QSpinBox"))
         intervals_layout.addRow("CPU Update:", self.cpu_interval)
 
         self.memory_interval = QSpinBox()
         self.memory_interval.setRange(1, 60)
         self.memory_interval.setSuffix(" seconds")
+        self.memory_interval.setStyleSheet(AetherTheme.get_input_style().replace("QLineEdit", "QSpinBox"))
         intervals_layout.addRow("Memory Update:", self.memory_interval)
 
         self.disk_interval = QSpinBox()
         self.disk_interval.setRange(5, 300)
         self.disk_interval.setSuffix(" seconds")
+        self.disk_interval.setStyleSheet(AetherTheme.get_input_style().replace("QLineEdit", "QSpinBox"))
         intervals_layout.addRow("Disk Update:", self.disk_interval)
 
-        layout.addWidget(intervals_group)
+        layout.addLayout(intervals_layout)
 
         # Alerts
-        alerts_group = AetherStyle.create_group_box("Alerts")
-        alerts_layout = QVBoxLayout(alerts_group)
+        alerts_label = QLabel("Alerts")
+        alerts_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px; margin-top: 16px;")
+        layout.addWidget(alerts_label)
 
         self.cpu_alert_checkbox = QCheckBox("Alert when CPU usage exceeds:")
+        self.cpu_alert_checkbox.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY};")
         self.cpu_alert_value = QSpinBox()
         self.cpu_alert_value.setRange(50, 100)
         self.cpu_alert_value.setSuffix("%")
         self.cpu_alert_value.setEnabled(False)
+        self.cpu_alert_value.setStyleSheet(AetherTheme.get_input_style().replace("QLineEdit", "QSpinBox"))
 
         self.cpu_alert_checkbox.stateChanged.connect(
             lambda: self.cpu_alert_value.setEnabled(self.cpu_alert_checkbox.isChecked())
@@ -164,9 +209,7 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
         alert_layout.addWidget(self.cpu_alert_value)
         alert_layout.addStretch()
 
-        alerts_layout.addLayout(alert_layout)
-
-        layout.addWidget(alerts_group)
+        layout.addLayout(alert_layout)
 
         layout.addStretch()
         return tab
@@ -175,32 +218,31 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
         """Create the appearance settings tab."""
         tab = QWidget()
         layout = QVBoxLayout(tab)
+        layout.setSpacing(16)
 
         # Theme settings
-        theme_group = AetherStyle.create_group_box("Theme")
-        theme_layout = QVBoxLayout(theme_group)
+        theme_label = QLabel("Color Theme")
+        theme_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
+        layout.addWidget(theme_label)
 
         self.theme_combo = QComboBox()
         self.theme_combo.addItems(["Dark", "Light", "Auto"])
-        from ui.dashboard import create_transparent_label
-        theme_layout.addWidget(create_transparent_label("Color Theme:", ""))
-        theme_layout.addWidget(self.theme_combo)
-
-        layout.addWidget(theme_group)
+        self.theme_combo.setStyleSheet(AetherTheme.get_input_style().replace("QLineEdit", "QComboBox"))
+        layout.addWidget(self.theme_combo)
 
         # Interface settings
-        interface_group = AetherStyle.create_group_box("Interface")
-        interface_layout = QVBoxLayout(interface_group)
+        interface_label = QLabel("Interface")
+        interface_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px; margin-top: 16px;")
+        layout.addWidget(interface_label)
 
         self.animations_checkbox = QCheckBox("Enable animations")
         self.animations_checkbox.setChecked(True)
-
+        self.animations_checkbox.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY};")
+        layout.addWidget(self.animations_checkbox)
+        
         self.compact_view_checkbox = QCheckBox("Compact view")
-
-        interface_layout.addWidget(self.animations_checkbox)
-        interface_layout.addWidget(self.compact_view_checkbox)
-
-        layout.addWidget(interface_group)
+        self.compact_view_checkbox.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY};")
+        layout.addWidget(self.compact_view_checkbox)
 
         layout.addStretch()
         return tab
@@ -216,7 +258,7 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
         try:
             import json
             # Get absolute path to config file
-            base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
             settings_file = os.path.join(base_dir, 'config', 'aether_settings.json')
             if os.path.exists(settings_file):
                 with open(settings_file, 'r') as f:
@@ -251,9 +293,24 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
             self.cpu_alert_value.setValue(80)
 
     def save_settings(self):
-        """Save current settings."""
+        """Save current settings (preserving all existing settings)."""
         try:
-            settings = {
+            import json
+            # Get absolute path to config file
+            base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+            settings_file = os.path.join(base_dir, 'config', 'aether_settings.json')
+            
+            # Load existing settings first to preserve all values
+            existing_settings = {}
+            try:
+                with open(settings_file, 'r') as f:
+                    existing_settings = json.load(f)
+            except (FileNotFoundError, json.JSONDecodeError):
+                # If file doesn't exist or is invalid, use empty dict
+                pass
+            
+            # Update only the settings managed by this UI
+            existing_settings.update({
                 'auto_start': self.startup_checkbox.isChecked(),
                 'start_minimized': self.minimize_checkbox.isChecked(),
                 'auto_update': self.update_checkbox.isChecked(),
@@ -266,50 +323,111 @@ class SettingsContent(QWidget, ControllerNavigationMixin):
                 'theme': self.theme_combo.currentText(),
                 'animations': self.animations_checkbox.isChecked(),
                 'compact_view': self.compact_view_checkbox.isChecked()
-            }
+            })
 
-            import json
-            # Get absolute path to config file
-            base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-            settings_file = os.path.join(base_dir, 'config', 'aether_settings.json')
+            # Write back all settings (existing + updated)
             with open(settings_file, 'w') as f:
-                json.dump(settings, f, indent=4)
+                json.dump(existing_settings, f, indent=4)
+
+            # Apply auto-start setting
+            try:
+                self._apply_auto_start(existing_settings['auto_start'])
+            except Exception as start_err:
+                print(f"Failed to apply auto-start: {start_err}")
+
+            # Apply theme immediately
+            try:
+                from core.theme_manager import theme_manager
+                theme_manager.set_theme(existing_settings['theme'])
+            except Exception as theme_err:
+                print(f"Failed to apply theme: {theme_err}")
+
+            # Emit signal with saved settings (for metrics worker interval updates, etc.)
+            self.settings_saved.emit(existing_settings)
 
             # Show success message
-            self.status_text.setText("Settings saved successfully!")
+            self.status_text.setText("✓ Settings saved successfully!")
             from PySide6.QtCore import QTimer
             QTimer.singleShot(3000, lambda: self.status_text.setText("Configure your preferences using the tabs above. Click 'Save Settings' to apply changes."))
 
         except Exception as e:
-            print(f"Error saving settings: {e}")
+            error_msg = f"Failed to save settings: {str(e)}"
+            print(error_msg)
+            self.status_text.setText(f"❌ {error_msg}")
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.critical(self, "Save Error", error_msg)
+
+    def _apply_auto_start(self, enable):
+        """Apply auto-start setting to Windows registry."""
+        try:
+            import winreg
+            import sys
+            
+            # Registry key for startup programs
+            key_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
+            app_name = "Aether"
+            
+            # Get the path to the executable
+            if getattr(sys, 'frozen', False):
+                # Running as compiled executable
+                exe_path = sys.executable
+            else:
+                # Running as script - use python with the script path
+                script_path = os.path.abspath(os.path.join(
+                    os.path.dirname(__file__), '..', '..', 'main.py'
+                ))
+                exe_path = f'"{sys.executable}" "{script_path}"'
+            
+            # Open registry key
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path, 0, winreg.KEY_WRITE) as key:
+                if enable:
+                    # Add to startup
+                    winreg.SetValueEx(key, app_name, 0, winreg.REG_SZ, exe_path)
+                    print(f"Auto-start enabled: {exe_path}")
+                else:
+                    # Remove from startup
+                    try:
+                        winreg.DeleteValue(key, app_name)
+                        print("Auto-start disabled")
+                    except FileNotFoundError:
+                        # Key doesn't exist, nothing to remove
+                        pass
+                        
+        except Exception as e:
+            print(f"Error applying auto-start: {e}")
+            # Don't raise - auto-start is a non-critical feature
+
 
     def create_tweaks_tab(self):
         """Create the system tweaks tab."""
         tab = QWidget()
         layout = QVBoxLayout(tab)
+        layout.setSpacing(16)
 
         # Header
-        from ui.dashboard import create_transparent_label
-        header = create_transparent_label("System Tweaks", f"color: {AetherStyle.TEXT_COLOR}; margin-bottom: 10px;")
-        header.setFont(AetherStyle.GROUP_FONT)
+        header = QLabel("System Tweaks")
+        header.setFont(QFont(AetherTheme.FONT_FAMILY, AetherTheme.FONT_SIZE_SUBHEADING, QFont.Weight.Medium))
+        header.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY};")
         layout.addWidget(header)
 
         # Description
-        desc = create_transparent_label("Privacy, security, and system optimization tweaks", f"color: {AetherStyle.SECONDARY_TEXT}; margin-bottom: 15px;")
-        desc.setFont(AetherStyle.SUBTITLE_FONT)
+        desc = QLabel("Privacy, security, and system optimization tweaks")
+        desc.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
         layout.addWidget(desc)
 
         # Tweaks tree
         self.settings_tweaks_tree = QTreeWidget()
         self.settings_tweaks_tree.setHeaderLabel("System Tweaks (Select to apply)")
-        self.settings_tweaks_tree.setAlternatingRowColors(True)
+        self.settings_tweaks_tree.setAlternatingRowColors(False)
         self.settings_tweaks_tree.setMaximumHeight(300)
-        self.settings_tweaks_tree.setStyleSheet(AetherStyle.get_tree_widget_style())
+        self.settings_tweaks_tree.setStyleSheet(AetherTheme.get_tree_style())
         self.settings_tweaks_tree.itemChanged.connect(self.on_settings_tweak_selection_changed)
         layout.addWidget(self.settings_tweaks_tree)
 
         # Apply button
-        self.apply_settings_tweaks_btn = AetherStyle.create_primary_button("Apply Selected System Tweaks")
+        self.apply_settings_tweaks_btn = QPushButton("Apply Selected System Tweaks")
+        self.apply_settings_tweaks_btn.setStyleSheet(AetherTheme.get_button_style("primary"))
+        self.apply_settings_tweaks_btn.setMinimumHeight(44)
         self.apply_settings_tweaks_btn.clicked.connect(self.apply_selected_settings_tweaks)
         self.apply_settings_tweaks_btn.setEnabled(False)
         layout.addWidget(self.apply_settings_tweaks_btn)

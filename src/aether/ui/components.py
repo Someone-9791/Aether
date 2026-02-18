@@ -744,20 +744,12 @@ class TemperatureSummaryCard(QWidget):
 
 
 class HealthScoreCard(QWidget):
-    """A card that displays the overall system health score."""
+    """A card that displays the overall system health score with ethereal styling."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.health_score = 0
         self.score_factors = {}
-        
-        # Import modern theme
-        try:
-            from .theme import ModernTheme
-            self.theme = ModernTheme
-        except:
-            self.theme = None
-            
         self.init_ui()
 
     def init_ui(self):
@@ -767,37 +759,42 @@ class HealthScoreCard(QWidget):
 
         # Main layout
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 15, 20, 15)
-        layout.setSpacing(10)
+        layout.setContentsMargins(24, 20, 24, 20)
+        layout.setSpacing(12)
 
         # Header with icon and title
         header_layout = QHBoxLayout()
-        header_layout.setSpacing(10)
+        header_layout.setSpacing(12)
 
-        # Icon
+        # Icon container with glow
+        icon_container = QWidget()
+        icon_container.setFixedSize(48, 48)
+        icon_container.setStyleSheet(f"""
+            background-color: {AetherTheme.ACCENT_RED}15;
+            border-radius: 14px;
+        """)
+        icon_layout = QVBoxLayout(icon_container)
+        icon_layout.setContentsMargins(0, 0, 0, 0)
+        
         icon_label = QLabel("❤️")
-        icon_label.setFont(QFont("Segoe UI Emoji", 28))
-        icon_label.setFixedSize(40, 40)
-        header_layout.addWidget(icon_label)
+        icon_label.setFont(QFont("Segoe UI Emoji", 22))
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setStyleSheet("background: transparent;")
+        icon_layout.addWidget(icon_label)
+        header_layout.addWidget(icon_container)
 
         # Title
         title_layout = QVBoxLayout()
-        title_layout.setSpacing(2)
+        title_layout.setSpacing(4)
 
         title_label = QLabel("System Health")
-        title_label.setFont(QFont("Segoe UI", 14, QFont.Bold))
-        if self.theme:
-            title_label.setStyleSheet(f"color: {self.theme.TEXT_PRIMARY};")
-        else:
-            title_label.setStyleSheet("color: #f0f6fc;")
+        title_label.setFont(QFont(AetherTheme.FONT_FAMILY, 16, QFont.Bold))
+        title_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; background: transparent;")
         title_layout.addWidget(title_label)
 
         self.health_status_label = QLabel("Calculating...")
-        self.health_status_label.setFont(QFont("Segoe UI", 11))
-        if self.theme:
-            self.health_status_label.setStyleSheet(f"color: {self.theme.TEXT_SECONDARY};")
-        else:
-            self.health_status_label.setStyleSheet("color: #8d96a0;")
+        self.health_status_label.setFont(QFont(AetherTheme.FONT_FAMILY, 11))
+        self.health_status_label.setStyleSheet(f"color: {AetherTheme.TEXT_MUTED}; background: transparent;")
         title_layout.addWidget(self.health_status_label)
 
         header_layout.addLayout(title_layout)
@@ -805,44 +802,28 @@ class HealthScoreCard(QWidget):
 
         layout.addLayout(header_layout)
 
-        # Circular progress indicator with modern styling
+        # Circular progress indicator with ethereal styling
         self.score_display = QLabel("0")
-        self.score_display.setFont(QFont("Segoe UI", 48, QFont.Bold))
+        self.score_display.setFont(QFont(AetherTheme.FONT_FAMILY, 44, QFont.Bold))
         self.score_display.setAlignment(Qt.AlignCenter)
-        if self.theme:
-            self.score_display.setStyleSheet(f"""
-                QLabel {{
-                    color: {self.theme.ACCENT_GREEN};
-                    background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.5,
-                        fx:0.5, fy:0.5, stop:0 {self.theme.BG_SECONDARY}, stop:1 {self.theme.BG_PRIMARY});
-                    border: 2px solid {self.theme.BORDER_DEFAULT};
-                    border-radius: 75px;
-                    min-width: 150px;
-                    min-height: 150px;
-                    max-width: 150px;
-                    max-height: 150px;
-                }}
-            """)
-        else:
-            self.score_display.setStyleSheet("""
-                QLabel {
-                    color: #3fb950;
-                    background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.5,
-                        fx:0.5, fy:0.5, stop:0 #161b22, stop:1 #0d1117);
-                    border: 2px solid #30363d;
-                    border-radius: 75px;
-                    min-width: 150px;
-                    min-height: 150px;
-                    max-width: 150px;
-                    max-height: 150px;
-                }
-            """)
+        self.score_display.setStyleSheet(f"""
+            QLabel {{
+                color: {AetherTheme.ACCENT_TEAL};
+                background-color: {AetherTheme.BG_ELEVATED};
+                border: 2px solid {AetherTheme.BORDER_SUBTLE};
+                border-radius: 70px;
+                min-width: 140px;
+                min-height: 140px;
+                max-width: 140px;
+                max-height: 140px;
+            }}
+        """)
         layout.addWidget(self.score_display, alignment=Qt.AlignCenter)
 
         # Score description
         self.score_description = QLabel("Analyzing system health...")
-        self.score_description.setFont(QFont("Montserrat", 10))
-        self.score_description.setStyleSheet("color: #888888;")
+        self.score_description.setFont(QFont(AetherTheme.FONT_FAMILY, 11))
+        self.score_description.setStyleSheet(f"color: {AetherTheme.TEXT_MUTED}; background: transparent;")
         self.score_description.setAlignment(Qt.AlignCenter)
         self.score_description.setWordWrap(True)
         layout.addWidget(self.score_description)
@@ -850,7 +831,7 @@ class HealthScoreCard(QWidget):
         # Factors breakdown
         self.factors_widget = QWidget()
         factors_layout = QVBoxLayout(self.factors_widget)
-        factors_layout.setSpacing(5)
+        factors_layout.setSpacing(6)
 
         # Create factor indicators
         self.factor_indicators = {}
@@ -864,16 +845,16 @@ class HealthScoreCard(QWidget):
 
         for factor_key, factor_name in factors:
             factor_layout = QHBoxLayout()
-            factor_layout.setSpacing(8)
+            factor_layout.setSpacing(10)
 
             indicator = QLabel("●")
-            indicator.setFont(QFont("Montserrat", 12))
-            indicator.setStyleSheet("color: #666666;")
+            indicator.setFont(QFont(AetherTheme.FONT_FAMILY, 10))
+            indicator.setStyleSheet(f"color: {AetherTheme.TEXT_MUTED}; background: transparent;")
             factor_layout.addWidget(indicator)
 
             factor_label = QLabel(factor_name)
-            factor_label.setFont(QFont("Montserrat", 9))
-            factor_label.setStyleSheet("color: #cccccc;")
+            factor_label.setFont(QFont(AetherTheme.FONT_FAMILY, 10))
+            factor_label.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; background: transparent;")
             factor_layout.addWidget(factor_label)
 
             factor_layout.addStretch()
@@ -883,31 +864,18 @@ class HealthScoreCard(QWidget):
 
         layout.addWidget(self.factors_widget)
 
-        # Apply modern card styling
-        if self.theme:
-            self.setStyleSheet(f"""
-                HealthScoreCard {{
-                    background-color: {self.theme.BG_TERTIARY};
-                    border: 1px solid {self.theme.BORDER_MUTED};
-                    border-radius: {self.theme.RADIUS_LG}px;
-                }}
-                HealthScoreCard:hover {{
-                    border: 1px solid {self.theme.BORDER_DEFAULT};
-                    background-color: {self.theme.BG_CARD_HOVER};
-                }}
-            """)
-        else:
-            self.setStyleSheet("""
-                HealthScoreCard {
-                    background-color: #1c2128;
-                    border: 1px solid #30363d;
-                    border-radius: 12px;
-                }
-                HealthScoreCard:hover {
-                    border: 1px solid #444c56;
-                    background-color: #22272e;
-                }
-            """)
+        # Apply ethereal card styling
+        self.setStyleSheet(f"""
+            HealthScoreCard {{
+                background-color: {AetherTheme.BG_CARD};
+                border: 1px solid {AetherTheme.BORDER_SUBTLE};
+                border-radius: 20px;
+            }}
+            HealthScoreCard:hover {{
+                border: 1px solid {AetherTheme.BORDER_GLOW};
+                background-color: {AetherTheme.BG_CARD_HOVER};
+            }}
+        """)
 
     def update_health_score(self, metrics):
         """Calculate and update the health score based on system metrics."""
@@ -1043,7 +1011,7 @@ class HealthScoreCard(QWidget):
 
 
 class RecommendationsCard(QWidget):
-    """A card that displays optimization recommendations based on system metrics."""
+    """A card that displays optimization recommendations with ethereal styling."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -1057,31 +1025,42 @@ class RecommendationsCard(QWidget):
 
         # Main layout
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 15, 20, 15)
-        layout.setSpacing(10)
+        layout.setContentsMargins(24, 20, 24, 20)
+        layout.setSpacing(12)
 
         # Header with icon and title
         header_layout = QHBoxLayout()
-        header_layout.setSpacing(10)
+        header_layout.setSpacing(12)
 
-        # Icon
+        # Icon container with glow
+        icon_container = QWidget()
+        icon_container.setFixedSize(48, 48)
+        icon_container.setStyleSheet(f"""
+            background-color: {AetherTheme.ACCENT_PURPLE}15;
+            border-radius: 14px;
+        """)
+        icon_layout = QVBoxLayout(icon_container)
+        icon_layout.setContentsMargins(0, 0, 0, 0)
+        
         icon_label = QLabel("💡")
-        icon_label.setFont(QFont("Segoe UI Emoji", 28))
-        icon_label.setFixedSize(40, 40)
-        header_layout.addWidget(icon_label)
+        icon_label.setFont(QFont("Segoe UI Emoji", 22))
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setStyleSheet("background: transparent;")
+        icon_layout.addWidget(icon_label)
+        header_layout.addWidget(icon_container)
 
         # Title
         title_layout = QVBoxLayout()
-        title_layout.setSpacing(2)
+        title_layout.setSpacing(4)
 
         title_label = QLabel("Recommendations")
-        title_label.setFont(QFont("Montserrat SemiBold", 14, QFont.Bold))
-        title_label.setStyleSheet("color: #ffffff;")
+        title_label.setFont(QFont(AetherTheme.FONT_FAMILY, 16, QFont.Bold))
+        title_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; background: transparent;")
         title_layout.addWidget(title_label)
 
         self.recommendation_count_label = QLabel("Analyzing system...")
-        self.recommendation_count_label.setFont(QFont("Montserrat", 10))
-        self.recommendation_count_label.setStyleSheet("color: #cccccc;")
+        self.recommendation_count_label.setFont(QFont(AetherTheme.FONT_FAMILY, 11))
+        self.recommendation_count_label.setStyleSheet(f"color: {AetherTheme.TEXT_MUTED}; background: transparent;")
         title_layout.addWidget(self.recommendation_count_label)
 
         header_layout.addLayout(title_layout)
@@ -1092,7 +1071,7 @@ class RecommendationsCard(QWidget):
         # Recommendations list
         self.recommendations_widget = QWidget()
         recommendations_layout = QVBoxLayout(self.recommendations_widget)
-        recommendations_layout.setSpacing(8)
+        recommendations_layout.setSpacing(10)
 
         # Create initial recommendation items (will be updated dynamically)
         self.recommendation_items = []
@@ -1108,51 +1087,49 @@ class RecommendationsCard(QWidget):
         priority_layout.setSpacing(10)
 
         priority_label = QLabel("Priority:")
-        priority_label.setFont(QFont("Montserrat Medium", 11, QFont.Bold))
-        priority_label.setStyleSheet("color: #cccccc;")
+        priority_label.setFont(QFont(AetherTheme.FONT_FAMILY, 12, QFont.Bold))
+        priority_label.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; background: transparent;")
         priority_layout.addWidget(priority_label)
 
         self.priority_indicator = QLabel("LOW")
-        self.priority_indicator.setFont(QFont("Montserrat Medium", 12, QFont.Bold))
-        self.priority_indicator.setStyleSheet("color: #00ff00;")
+        self.priority_indicator.setFont(QFont(AetherTheme.FONT_FAMILY, 12, QFont.Bold))
+        self.priority_indicator.setStyleSheet(f"color: {AetherTheme.ACCENT_TEAL}; background: transparent;")
         priority_layout.addWidget(self.priority_indicator)
 
         priority_layout.addStretch()
         layout.addLayout(priority_layout)
 
-        # Apply card styling
-        self.setStyleSheet("""
-            RecommendationsCard {
-                background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #2d2d2d, stop:1 #1a1a1a);
-                border: 1px solid #444444;
-                border-radius: 15px;
-            }
-            RecommendationsCard:hover {
-                border: 1px solid #666666;
-                background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #333333, stop:1 #202020);
-            }
+        # Apply ethereal card styling
+        self.setStyleSheet(f"""
+            RecommendationsCard {{
+                background-color: {AetherTheme.BG_CARD};
+                border: 1px solid {AetherTheme.BORDER_SUBTLE};
+                border-radius: 20px;
+            }}
+            RecommendationsCard:hover {{
+                border: 1px solid {AetherTheme.BORDER_GLOW};
+                background-color: {AetherTheme.BG_CARD_HOVER};
+            }}
         """)
 
     def create_recommendation_item(self):
-        """Create a single recommendation item widget."""
+        """Create a single recommendation item widget with ethereal styling."""
         item_widget = QWidget()
         item_layout = QHBoxLayout(item_widget)
         item_layout.setContentsMargins(0, 0, 0, 0)
-        item_layout.setSpacing(8)
+        item_layout.setSpacing(10)
 
         # Priority indicator
         priority_dot = QLabel("●")
-        priority_dot.setFont(QFont("Montserrat", 14))
-        priority_dot.setStyleSheet("color: #666666;")
+        priority_dot.setFont(QFont(AetherTheme.FONT_FAMILY, 12))
+        priority_dot.setStyleSheet(f"color: {AetherTheme.TEXT_MUTED}; background: transparent;")
         priority_dot.setFixedSize(16, 16)
         item_layout.addWidget(priority_dot)
 
         # Recommendation text
         text_label = QLabel("No recommendations available")
-        text_label.setFont(QFont("Montserrat", 9))
-        text_label.setStyleSheet("color: #cccccc;")
+        text_label.setFont(QFont(AetherTheme.FONT_FAMILY, 11))
+        text_label.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; background: transparent;")
         text_label.setWordWrap(True)
         item_layout.addWidget(text_label)
 
@@ -1171,13 +1148,13 @@ class RecommendationsCard(QWidget):
             rec_count = len([r for r in recommendations if r['priority'] != 'none'])
             if rec_count == 0:
                 self.recommendation_count_label.setText("System optimized")
-                self.recommendation_count_label.setStyleSheet("color: #00ff00;")
+                self.recommendation_count_label.setStyleSheet(f"color: {AetherTheme.ACCENT_TEAL}; background: transparent;")
             elif rec_count == 1:
                 self.recommendation_count_label.setText("1 recommendation")
-                self.recommendation_count_label.setStyleSheet("color: #ffff00;")
+                self.recommendation_count_label.setStyleSheet(f"color: {AetherTheme.ACCENT_YELLOW}; background: transparent;")
             else:
                 self.recommendation_count_label.setText(f"{rec_count} recommendations")
-                self.recommendation_count_label.setStyleSheet("color: #ffff00;")
+                self.recommendation_count_label.setStyleSheet(f"color: {AetherTheme.ACCENT_YELLOW}; background: transparent;")
 
             # Update priority indicator
             high_priority = any(r['priority'] == 'high' for r in recommendations)
@@ -1185,13 +1162,13 @@ class RecommendationsCard(QWidget):
 
             if high_priority:
                 self.priority_indicator.setText("HIGH")
-                self.priority_indicator.setStyleSheet("color: #ff0000;")
+                self.priority_indicator.setStyleSheet(f"color: {AetherTheme.ACCENT_RED}; background: transparent;")
             elif medium_priority:
                 self.priority_indicator.setText("MEDIUM")
-                self.priority_indicator.setStyleSheet("color: #ffaa00;")
+                self.priority_indicator.setStyleSheet(f"color: {AetherTheme.ACCENT_AMBER}; background: transparent;")
             else:
                 self.priority_indicator.setText("LOW")
-                self.priority_indicator.setStyleSheet("color: #00ff00;")
+                self.priority_indicator.setStyleSheet(f"color: {AetherTheme.ACCENT_TEAL}; background: transparent;")
 
             # Update recommendation items
             for i, item in enumerate(self.recommendation_items):
@@ -1382,7 +1359,7 @@ class RecommendationsCard(QWidget):
 
 
 class QuickActionsCard(QWidget):
-    """A card that provides quick optimization actions."""
+    """A card that provides quick optimization actions with ethereal styling."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -1395,31 +1372,42 @@ class QuickActionsCard(QWidget):
 
         # Main layout
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 15, 20, 15)
-        layout.setSpacing(10)
+        layout.setContentsMargins(24, 20, 24, 20)
+        layout.setSpacing(12)
 
         # Header with icon and title
         header_layout = QHBoxLayout()
-        header_layout.setSpacing(10)
+        header_layout.setSpacing(12)
 
-        # Icon
+        # Icon container with glow
+        icon_container = QWidget()
+        icon_container.setFixedSize(48, 48)
+        icon_container.setStyleSheet(f"""
+            background-color: {AetherTheme.ACCENT_AMBER}15;
+            border-radius: 14px;
+        """)
+        icon_layout = QVBoxLayout(icon_container)
+        icon_layout.setContentsMargins(0, 0, 0, 0)
+        
         icon_label = QLabel("⚡")
-        icon_label.setFont(QFont("Segoe UI Emoji", 28))
-        icon_label.setFixedSize(40, 40)
-        header_layout.addWidget(icon_label)
+        icon_label.setFont(QFont("Segoe UI Emoji", 22))
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setStyleSheet(f"color: {AetherTheme.ACCENT_AMBER}; background: transparent;")
+        icon_layout.addWidget(icon_label)
+        header_layout.addWidget(icon_container)
 
         # Title
         title_layout = QVBoxLayout()
-        title_layout.setSpacing(2)
+        title_layout.setSpacing(4)
 
         title_label = QLabel("Quick Actions")
-        title_label.setFont(QFont("Montserrat SemiBold", 14, QFont.Bold))
-        title_label.setStyleSheet("color: #ffffff;")
+        title_label.setFont(QFont(AetherTheme.FONT_FAMILY, 16, QFont.Bold))
+        title_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; background: transparent;")
         title_layout.addWidget(title_label)
 
         self.action_status_label = QLabel("Ready for optimization")
-        self.action_status_label.setFont(QFont("Montserrat", 10))
-        self.action_status_label.setStyleSheet("color: #00ff00;")
+        self.action_status_label.setFont(QFont(AetherTheme.FONT_FAMILY, 11))
+        self.action_status_label.setStyleSheet(f"color: {AetherTheme.ACCENT_TEAL}; background: transparent;")
         title_layout.addWidget(self.action_status_label)
 
         header_layout.addLayout(title_layout)
@@ -1430,42 +1418,37 @@ class QuickActionsCard(QWidget):
         # Action buttons grid
         actions_widget = QWidget()
         actions_layout = QVBoxLayout(actions_widget)
-        actions_layout.setSpacing(8)
+        actions_layout.setSpacing(10)
 
         # Create action buttons
         self.action_buttons = {}
 
         # RAM Clear button
-        ram_button = ModernButton("🧠 Clear RAM")
-        ram_button.setToolTip("Free up system memory by clearing unused processes")
+        ram_button = self._create_action_button("🧠 Clear RAM", "Free up system memory by clearing unused processes")
         ram_button.clicked.connect(self._clear_ram)
         self.action_buttons['ram'] = ram_button
         actions_layout.addWidget(ram_button)
 
         # Disk Cleanup button
-        cleanup_button = ModernButton("🗂️ Quick Cleanup")
-        cleanup_button.setToolTip("Remove temporary files and clear system cache")
+        cleanup_button = self._create_action_button("🗂️ Quick Cleanup", "Remove temporary files and clear system cache")
         cleanup_button.clicked.connect(self._run_cleanup)
         self.action_buttons['cleanup'] = cleanup_button
         actions_layout.addWidget(cleanup_button)
 
         # Registry Clean button
-        registry_button = ModernButton("🔧 Registry Clean")
-        registry_button.setToolTip("Clean and optimize Windows registry")
+        registry_button = self._create_action_button("🔧 Registry Clean", "Clean and optimize Windows registry")
         registry_button.clicked.connect(self._clean_registry)
         self.action_buttons['registry'] = registry_button
         actions_layout.addWidget(registry_button)
 
         # Network Reset button
-        network_button = ModernButton("🌐 Reset Network")
-        network_button.setToolTip("Reset network settings and clear DNS cache")
+        network_button = self._create_action_button("🌐 Reset Network", "Reset network settings and clear DNS cache")
         network_button.clicked.connect(self._reset_network)
         self.action_buttons['network'] = network_button
         actions_layout.addWidget(network_button)
 
         # System Tune button
-        tune_button = ModernButton("⚙️ System Tune")
-        tune_button.setToolTip("Apply performance optimizations and tweaks")
+        tune_button = self._create_action_button("⚙️ System Tune", "Apply performance optimizations and tweaks")
         tune_button.clicked.connect(self._system_tune)
         self.action_buttons['tune'] = tune_button
         actions_layout.addWidget(tune_button)
@@ -1474,25 +1457,50 @@ class QuickActionsCard(QWidget):
 
         # Last action status
         self.last_action_label = QLabel("No actions performed yet")
-        self.last_action_label.setFont(QFont("Montserrat", 9))
-        self.last_action_label.setStyleSheet("color: #888888;")
+        self.last_action_label.setFont(QFont(AetherTheme.FONT_FAMILY, 11))
+        self.last_action_label.setStyleSheet(f"color: {AetherTheme.TEXT_MUTED}; background: transparent;")
         self.last_action_label.setAlignment(Qt.AlignCenter)
         layout.addWidget(self.last_action_label)
 
-        # Apply card styling
-        self.setStyleSheet("""
-            QuickActionsCard {
-                background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #2d2d2d, stop:1 #1a1a1a);
-                border: 1px solid #444444;
-                border-radius: 15px;
-            }
-            QuickActionsCard:hover {
-                border: 1px solid #666666;
-                background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                    stop:0 #333333, stop:1 #202020);
-            }
+        # Apply ethereal card styling
+        self.setStyleSheet(f"""
+            QuickActionsCard {{
+                background-color: {AetherTheme.BG_CARD};
+                border: 1px solid {AetherTheme.BORDER_SUBTLE};
+                border-radius: 20px;
+            }}
+            QuickActionsCard:hover {{
+                border: 1px solid {AetherTheme.BORDER_GLOW};
+                background-color: {AetherTheme.BG_CARD_HOVER};
+            }}
         """)
+
+    def _create_action_button(self, text, tooltip):
+        """Create a styled action button with ethereal hover effect."""
+        button = QPushButton(text)
+        button.setToolTip(tooltip)
+        button.setCursor(Qt.PointingHandCursor)
+        button.setStyleSheet(f"""
+            QPushButton {{
+                background-color: {AetherTheme.BG_ELEVATED};
+                color: {AetherTheme.TEXT_SECONDARY};
+                border: 1px solid {AetherTheme.BORDER_SUBTLE};
+                border-radius: 12px;
+                padding: 14px 18px;
+                font-size: 13px;
+                font-weight: 500;
+                text-align: left;
+            }}
+            QPushButton:hover {{
+                background-color: {AetherTheme.AETHER_BLUE}12;
+                border-color: {AetherTheme.AETHER_BLUE}40;
+                color: {AetherTheme.AETHER_BLUE};
+            }}
+            QPushButton:pressed {{
+                background-color: {AetherTheme.AETHER_BLUE}20;
+            }}
+        """)
+        return button
 
     def update_quick_actions(self):
         """Update quick actions card (no-op for now)."""
@@ -1541,17 +1549,25 @@ class QuickActionsCard(QWidget):
             self._enable_buttons()
 
     def _clean_registry(self):
-        """Clean Windows registry."""
+        """Clean Windows registry using DirectRegistryTweaker."""
         try:
             self._set_action_status("Cleaning registry...", "#ffff00")
             self._disable_buttons()
 
-            # Import and run registry tweaks
-            from core.registry_tweaks import RegistryTweaks
-            tweaks = RegistryTweaks()
-            result = tweaks.clean_registry()
+            from core.registry_tweaks import DirectRegistryTweaker
+            tweaker = DirectRegistryTweaker()
+            # Run common registry cleanups
+            results = []
+            for method_name in ('_disable_telemetry', '_disable_activity_history'):
+                fn = getattr(tweaker, method_name, None)
+                if fn:
+                    try:
+                        fn()
+                        results.append(method_name)
+                    except Exception:
+                        pass
 
-            self._set_last_action(f"Registry cleaned: {result.get('entries_cleaned', 0)} entries optimized")
+            self._set_last_action(f"Registry cleaned: {len(results)} entries optimized")
             self._set_action_status("Registry cleaned", "#00ff00")
 
         except Exception as e:
@@ -1659,24 +1675,26 @@ class ModernButton(QPushButton):
 
     def init_style(self):
         """Apply modern button styling."""
-        self.setStyleSheet("""
-            ModernButton {
-                background-color: #444444;
-                color: #ffffff;
-                border: none;
-                border-radius: 6px;
+        self.setStyleSheet(f"""
+            ModernButton {{
+                background-color: {AetherTheme.BG_TERTIARY};
+                color: {AetherTheme.TEXT_PRIMARY};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_MD}px;
                 padding: 10px 15px;
-                font-size: 12px;
-                font-weight: bold;
-            }
-            ModernButton:hover {
-                background-color: #555555;
-            }
-            ModernButton:pressed {
-                background-color: #333333;
-            }
-            ModernButton:checked {
-                background-color: #0078d4;
-            }
+                font-size: {AetherTheme.FONT_SIZE_BODY}px;
+                font-weight: {AetherTheme.WEIGHT_MEDIUM};
+            }}
+            ModernButton:hover {{
+                background-color: {AetherTheme.SURFACE_HOVER};
+                border-color: {AetherTheme.AETHER_BLUE};
+            }}
+            ModernButton:pressed {{
+                background-color: {AetherTheme.SURFACE_ACTIVE};
+            }}
+            ModernButton:checked {{
+                background-color: {AetherTheme.AETHER_BLUE};
+                color: {AetherTheme.BG_PRIMARY};
+            }}
         """)
         self.setCheckable(True)

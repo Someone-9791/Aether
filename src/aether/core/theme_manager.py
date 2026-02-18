@@ -21,6 +21,14 @@ class ThemeManager(QObject):
     def set_theme(self, theme_name):
         """Set the current theme."""
         self.current_theme = theme_name
+        
+        # Update AetherTheme colors dynamically
+        try:
+            from ui.aether_theme import AetherTheme
+            AetherTheme.apply_theme_mode(theme_name)
+        except ImportError:
+            pass  # Theme module not available
+        
         self.theme_changed.emit(theme_name)
 
     def get_main_window_style(self):

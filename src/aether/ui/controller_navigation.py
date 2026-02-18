@@ -3,8 +3,11 @@ Universal Controller Navigation System
 Allows any Qt widget to be fully navigable with Xbox controller
 """
 
+import logging
 from PySide6.QtWidgets import QWidget, QPushButton, QLineEdit, QCheckBox, QComboBox, QRadioButton, QSpinBox, QSlider, QTableWidget, QTextEdit, QPlainTextEdit
 from PySide6.QtCore import Qt
+
+logger = logging.getLogger("aether.controller_navigation")
 
 
 class ControllerNavigationMixin:
@@ -33,7 +36,7 @@ class ControllerNavigationMixin:
         # Sort by tab order (vertical then horizontal position)
         self._controller_focusable_widgets.sort(key=lambda w: (w.y(), w.x()))
         
-        print(f"[ControllerNav] Found {len(self._controller_focusable_widgets)} focusable widgets")
+        logger.debug(f"[ControllerNav] Found {len(self._controller_focusable_widgets)} focusable widgets")
         
     def _find_focusable_widgets(self, widget):
         """Recursively find all focusable widgets"""
@@ -74,7 +77,7 @@ class ControllerNavigationMixin:
             self.rebuild_focusable_list()
         
         if not self._controller_focusable_widgets:
-            print("[ControllerNav] No focusable widgets")
+            logger.debug("[ControllerNav] No focusable widgets")
             return
         
         # Move to previous widget
@@ -92,7 +95,7 @@ class ControllerNavigationMixin:
             self.rebuild_focusable_list()
         
         if not self._controller_focusable_widgets:
-            print("[ControllerNav] No focusable widgets")
+            logger.debug("[ControllerNav] No focusable widgets")
             return
         
         # Move to next widget
@@ -172,10 +175,10 @@ class ControllerNavigationMixin:
         current_widget = self._get_current_focused_widget()
         
         if not current_widget:
-            print("[ControllerNav] No widget focused")
+            logger.debug("[ControllerNav] No widget focused")
             return
         
-        print(f"[ControllerNav] Activating: {current_widget.__class__.__name__}")
+        logger.debug(f"[ControllerNav] Activating: {current_widget.__class__.__name__}")
         
         # Trigger the widget based on its type
         if isinstance(current_widget, QPushButton):
@@ -207,7 +210,7 @@ class ControllerNavigationMixin:
             # Clear selection or unfocus
             if hasattr(self, 'clearFocus'):
                 self.clearFocus()
-            print("[ControllerNav] Cancel/Back")
+            logger.debug("[ControllerNav] Cancel/Back")
     
     def _focus_current_widget(self):
         """Focus the currently selected widget"""
@@ -225,7 +228,7 @@ class ControllerNavigationMixin:
             # Add visual feedback
             self._highlight_widget(widget)
             
-            print(f"[ControllerNav] Focused: {widget.__class__.__name__} ({self._controller_current_focus_index + 1}/{len(self._controller_focusable_widgets)})")
+            logger.debug(f"[ControllerNav] Focused: {widget.__class__.__name__} ({self._controller_current_focus_index + 1}/{len(self._controller_focusable_widgets)})")
     
     def _get_current_focused_widget(self):
         """Get the currently focused widget"""

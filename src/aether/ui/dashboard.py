@@ -14,7 +14,7 @@ from PySide6.QtCharts import (
     QPieSeries, QBarSeries, QBarSet, QBarCategoryAxis
 )
 
-from ui.theme import ModernTheme
+from .theme import ModernTheme
 from .controller_navigation import ControllerNavigationMixin
 
 
@@ -1343,18 +1343,18 @@ class ModernDashboardPage(QWidget, ControllerNavigationMixin):
             card.mini_series.attachAxis(axis_x)
             card.mini_series.attachAxis(axis_y)
             
-            # Style the line with better visibility colors
-            # Map theme colors to brighter, more visible versions
+            # Style the line with muted, professional colors
+            # Using graphite-compatible color palette
             if color == ModernTheme.ACCENT_BLUE:
-                line_color = QColor("#00D4FF")  # Bright cyan blue
+                line_color = QColor("#7d9fc9")  # Muted blue (matches GRAPH_CPU)
             elif color == ModernTheme.ACCENT_GREEN:
-                line_color = QColor("#00FF88")  # Bright green
+                line_color = QColor("#6fb88f")  # Muted green (matches GRAPH_NETWORK_UP)
             elif color == ModernTheme.ACCENT_PURPLE:
-                line_color = QColor("#BB86FC")  # Bright purple
+                line_color = QColor("#9b87c6")  # Muted purple
             elif color == ModernTheme.ACCENT_ORANGE:
-                line_color = QColor("#FF9800")  # Bright orange
+                line_color = QColor("#d4976f")  # Muted orange
             else:
-                line_color = QColor("#00D4FF")  # Default bright blue
+                line_color = QColor("#7d9fc9")  # Default muted blue
                 
             pen = QPen(line_color)
             pen.setWidth(6)  # Thicker line for better visibility in larger charts
@@ -1436,10 +1436,10 @@ class ModernDashboardPage(QWidget, ControllerNavigationMixin):
             card.used_bar_set.setBorderColor(QColor("#FF4500"))
             card.used_bar_set.setLabelColor(QColor("#FFFFFF"))
             
-            # Free space - bright blue/green for contrast  
-            free_color = QColor("#00CED1")  # Dark turquoise for free space
+            # Free space - muted teal for better harmony
+            free_color = QColor("#6fb8a8")  # Muted teal (matches theme)
             card.free_bar_set.setColor(free_color)
-            card.free_bar_set.setBorderColor(QColor("#008B8B"))
+            card.free_bar_set.setBorderColor(QColor("#5a9a8b"))  # Slightly darker teal
             card.free_bar_set.setLabelColor(QColor("#FFFFFF"))
             
             # Add bar sets to series

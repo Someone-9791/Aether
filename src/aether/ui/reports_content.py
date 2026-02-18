@@ -1,15 +1,16 @@
 """
 Reports Content Page for Aether
+Modern design with AetherTheme styling
 """
 
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QTextEdit, QPushButton,
-    QHBoxLayout, QListWidget, QListWidgetItem
+    QHBoxLayout, QListWidget, QListWidgetItem, QFrame
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from pathlib import Path
-from .theme import AetherStyle
+from .aether_theme import AetherTheme
 from .controller_navigation import ControllerNavigationMixin
 
 
@@ -25,65 +26,89 @@ class ReportsContent(QWidget, ControllerNavigationMixin):
     def init_ui(self):
         """Initialize the UI."""
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(AetherStyle.MARGIN_LARGE, AetherStyle.MARGIN_LARGE, AetherStyle.MARGIN_LARGE, AetherStyle.MARGIN_LARGE)
-        layout.setSpacing(AetherStyle.MARGIN_MEDIUM)
+        layout.setContentsMargins(32, 32, 32, 32)
+        layout.setSpacing(24)
 
-        # Title
-        title = AetherStyle.create_title_label("Reports & Logs")
-        layout.addWidget(title)
+        # Title section
+        title_section = QVBoxLayout()
+        title_section.setSpacing(8)
+        
+        title = QLabel("Reports & Logs")
+        title.setFont(QFont(AetherTheme.FONT_FAMILY, AetherTheme.FONT_SIZE_TITLE, QFont.Weight.Bold))
+        title.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY};")
+        title_section.addWidget(title)
 
-        # Subtitle
-        subtitle = AetherStyle.create_subtitle_label("View system reports, logs, and diagnostic information")
-        layout.addWidget(subtitle)
+        subtitle = QLabel("View system reports, logs, and diagnostic information")
+        subtitle.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
+        title_section.addWidget(subtitle)
+        layout.addLayout(title_section)
 
         # Reports list
-        reports_group = AetherStyle.create_group_box("Available Reports")
-        reports_layout = QVBoxLayout(reports_group)
+        reports_label = QLabel("Available Reports")
+        reports_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
+        layout.addWidget(reports_label)
 
         self.reports_list = QListWidget()
-        self.reports_list.setAlternatingRowColors(True)
-        self.reports_list.setStyleSheet(AetherStyle.get_list_widget_style())
+        self.reports_list.setAlternatingRowColors(False)
+        self.reports_list.setStyleSheet(AetherTheme.get_list_style())
         self.reports_list.itemDoubleClicked.connect(self.view_report)
-        reports_layout.addWidget(self.reports_list)
+        layout.addWidget(self.reports_list)
 
         # Control buttons
         button_layout = QHBoxLayout()
 
-        self.view_btn = AetherStyle.create_primary_button("View Selected")
+        self.view_btn = QPushButton("View Selected")
+        self.view_btn.setStyleSheet(AetherTheme.get_button_style("primary"))
+        self.view_btn.setMinimumHeight(44)
         self.view_btn.clicked.connect(self.view_selected_report)
         button_layout.addWidget(self.view_btn)
 
-        self.refresh_btn = AetherStyle.create_secondary_button("Refresh")
+        self.refresh_btn = QPushButton("Refresh")
+        self.refresh_btn.setStyleSheet(AetherTheme.get_button_style("secondary"))
+        self.refresh_btn.setMinimumHeight(44)
         self.refresh_btn.clicked.connect(self.load_reports)
         button_layout.addWidget(self.refresh_btn)
 
-        reports_layout.addLayout(button_layout)
-
-        layout.addWidget(reports_group)
+        button_layout.addStretch()
+        layout.addLayout(button_layout)
 
         # Report content viewer
-        content_group = AetherStyle.create_group_box("Report Content")
-        content_layout = QVBoxLayout(content_group)
+        content_label = QLabel("Report Content")
+        content_label.setStyleSheet(f"color: {AetherTheme.TEXT_PRIMARY}; font-weight: {AetherTheme.WEIGHT_BOLD}; font-size: {AetherTheme.FONT_SIZE_BODY}px; margin-top: 16px;")
+        layout.addWidget(content_label)
 
         self.report_viewer = QTextEdit()
         self.report_viewer.setReadOnly(True)
-        self.report_viewer.setFont(AetherStyle.CODE_FONT)
-        self.report_viewer.setStyleSheet(AetherStyle.get_text_edit_style())
-        content_layout.addWidget(self.report_viewer)
+        self.report_viewer.setFont(QFont(AetherTheme.FONT_MONO, AetherTheme.FONT_SIZE_SMALL))
+        self.report_viewer.setStyleSheet(f"""
+            QTextEdit {{
+                background-color: {AetherTheme.BG_SECONDARY};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_LG}px;
+                padding: 12px;
+                color: {AetherTheme.TEXT_PRIMARY};
+            }}
+        """)
+        layout.addWidget(self.report_viewer)
 
-        layout.addWidget(content_group)
+        # Status area
+        status_frame = QFrame()
+        status_frame.setStyleSheet(f"""
+            QFrame {{
+                background-color: {AetherTheme.SURFACE_DEFAULT};
+                border: 1px solid {AetherTheme.BORDER_DEFAULT};
+                border-radius: {AetherTheme.RADIUS_LG}px;
+                padding: 16px;
+            }}
+        """)
+        status_layout = QVBoxLayout(status_frame)
 
-        # Results area
-        results_group = AetherStyle.create_group_box("Status")
-        results_layout = QVBoxLayout(results_group)
-
-        from ui.dashboard import create_transparent_label
-        self.status_text = create_transparent_label("Double-click a report to view it, or select and click 'View Selected'.", f"color: {AetherStyle.SECONDARY_TEXT};")
+        self.status_text = QLabel("Double-click a report to view it, or select and click 'View Selected'.")
         self.status_text.setWordWrap(True)
-        self.status_text.setFont(AetherStyle.SUBTITLE_FONT)
-        results_layout.addWidget(self.status_text)
+        self.status_text.setStyleSheet(f"color: {AetherTheme.TEXT_SECONDARY}; font-size: {AetherTheme.FONT_SIZE_BODY}px;")
+        status_layout.addWidget(self.status_text)
 
-        layout.addWidget(results_group)
+        layout.addWidget(status_frame)
 
         layout.addStretch()
 

@@ -35,6 +35,7 @@ class ModernTheme:
     BORDER_DEFAULT = "#30363d"      # Default borders
     BORDER_COLOR = "#30363d"        # Alias for BORDER_DEFAULT
     BORDER_MUTED = "#21262d"        # Subtle borders
+    BORDER_SUBTLE = "rgba(51, 65, 85, 0.1)"  # Very subtle borders for modern lists
     BORDER_FOCUS = "#1f6feb"        # Focus state
     
     # Status Colors
@@ -199,27 +200,37 @@ class ModernTheme:
     
     @staticmethod
     def get_button_style(variant="primary"):
-        """Get button stylesheet for different variants"""
+        """Get button stylesheet for different variants with proper text color preservation"""
         if variant == "primary":
             bg = ModernTheme.ACCENT_BLUE
             bg_hover = ModernTheme.ACCENT_BLUE_HOVER
+            bg_pressed = ModernTheme.ACCENT_BLUE_HOVER
             text = "#ffffff"
+            text_hover = "#ffffff"
         elif variant == "secondary":
             bg = ModernTheme.BG_CARD
             bg_hover = ModernTheme.BG_CARD_HOVER
+            bg_pressed = ModernTheme.BG_CARD_HOVER
             text = ModernTheme.TEXT_PRIMARY
+            text_hover = ModernTheme.TEXT_PRIMARY
         elif variant == "danger":
             bg = ModernTheme.ACCENT_RED
             bg_hover = "#c42b28"
+            bg_pressed = "#a82725"
             text = "#ffffff"
+            text_hover = "#ffffff"
         elif variant == "success":
             bg = ModernTheme.ACCENT_GREEN
             bg_hover = "#36a348"
+            bg_pressed = "#2d8a3c"
             text = "#ffffff"
+            text_hover = "#ffffff"
         else:
             bg = ModernTheme.BG_CARD
             bg_hover = ModernTheme.BG_CARD_HOVER
+            bg_pressed = ModernTheme.BG_CARD_HOVER
             text = ModernTheme.TEXT_PRIMARY
+            text_hover = ModernTheme.TEXT_PRIMARY
         
         return f"""
         QPushButton {{
@@ -234,10 +245,12 @@ class ModernTheme:
         
         QPushButton:hover {{
             background-color: {bg_hover};
+            color: {text_hover};
         }}
         
         QPushButton:pressed {{
-            background-color: {bg};
+            background-color: {bg_pressed};
+            color: {text_hover};
             padding: 9px 15px 7px 17px;
         }}
         
@@ -539,19 +552,23 @@ class AetherStyle:
         return f"""
             QListWidget {{
                 background-color: {ModernTheme.BG_SECONDARY};
-                border: 1px solid {ModernTheme.BORDER_DEFAULT};
+                border: 1px solid {ModernTheme.BORDER_SUBTLE};
                 border-radius: {ModernTheme.RADIUS_MD}px;
                 color: {ModernTheme.TEXT_PRIMARY};
-                selection-background-color: {ModernTheme.ACCENT_BLUE};
-                alternate-background-color: {ModernTheme.BG_TERTIARY};
+                outline: none;
             }}
             QListWidget::item {{
-                padding: {ModernTheme.SPACE_SM}px;
-                border-bottom: 1px solid {ModernTheme.BORDER_MUTED};
+                padding: 12px 16px;
+                border: none;
+                border-bottom: 1px solid {ModernTheme.BORDER_SUBTLE};
+            }}
+            QListWidget::item:hover {{
+                background-color: rgba(0, 212, 255, 0.05);
             }}
             QListWidget::item:selected {{
-                background-color: {ModernTheme.ACCENT_BLUE};
-                color: {ModernTheme.TEXT_PRIMARY};
+                background-color: rgba(0, 212, 255, 0.08);
+                color: {ModernTheme.ACCENT_BLUE};
+                border-left: 2px solid {ModernTheme.ACCENT_BLUE};
             }}
         """
     
@@ -581,17 +598,34 @@ class AetherStyle:
         return f"""
             QTreeWidget {{
                 background-color: {ModernTheme.BG_SECONDARY};
-                border: 1px solid {ModernTheme.BORDER_DEFAULT};
+                border: 1px solid {ModernTheme.BORDER_SUBTLE};
                 border-radius: {ModernTheme.RADIUS_MD}px;
                 color: {ModernTheme.TEXT_PRIMARY};
-                selection-background-color: {ModernTheme.ACCENT_BLUE};
+                outline: none;
             }}
             QTreeWidget::item {{
-                padding: {ModernTheme.SPACE_SM}px;
-                border-bottom: 1px solid {ModernTheme.BORDER_MUTED};
+                padding: 12px 16px;
+                border: none;
+                border-bottom: 1px solid {ModernTheme.BORDER_SUBTLE};
+            }}
+            QTreeWidget::item:hover {{
+                background-color: rgba(0, 212, 255, 0.05);
             }}
             QTreeWidget::item:selected {{
-                background-color: {ModernTheme.ACCENT_BLUE};
+                background-color: rgba(0, 212, 255, 0.08);
+                color: {ModernTheme.ACCENT_BLUE};
+                border-left: 2px solid {ModernTheme.ACCENT_BLUE};
+            }}
+            QHeaderView::section {{
+                background-color: {ModernTheme.BG_TERTIARY};
+                color: {ModernTheme.TEXT_MUTED};
+                border: none;
+                border-bottom: 1px solid {ModernTheme.BORDER_SUBTLE};
+                padding: 12px 16px;
+                font-weight: 600;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
             }}
         """
     
@@ -629,22 +663,33 @@ class AetherStyle:
         return f"""
             QTableWidget {{
                 background-color: {ModernTheme.BG_SECONDARY};
-                border: 1px solid {ModernTheme.BORDER_DEFAULT};
+                border: 1px solid {ModernTheme.BORDER_SUBTLE};
                 border-radius: {ModernTheme.RADIUS_MD}px;
                 color: {ModernTheme.TEXT_PRIMARY};
-                selection-background-color: {ModernTheme.ACCENT_BLUE};
-                gridline-color: {ModernTheme.BORDER_MUTED};
+                gridline-color: transparent;
+                outline: none;
             }}
             QTableWidget::item {{
-                padding: {ModernTheme.SPACE_SM}px;
+                padding: 12px 16px;
+                border: none;
+                border-bottom: 1px solid {ModernTheme.BORDER_SUBTLE};
+            }}
+            QTableWidget::item:hover {{
+                background-color: rgba(0, 212, 255, 0.05);
             }}
             QTableWidget::item:selected {{
-                background-color: {ModernTheme.ACCENT_BLUE};
+                background-color: rgba(0, 212, 255, 0.08);
+                color: {ModernTheme.ACCENT_BLUE};
             }}
             QHeaderView::section {{
                 background-color: {ModernTheme.BG_TERTIARY};
-                color: {ModernTheme.TEXT_PRIMARY};
-                padding: {ModernTheme.SPACE_SM}px;
-                border: 1px solid {ModernTheme.BORDER_DEFAULT};
+                color: {ModernTheme.TEXT_MUTED};
+                border: none;
+                border-bottom: 1px solid {ModernTheme.BORDER_SUBTLE};
+                padding: 12px 16px;
+                font-weight: 600;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
             }}
         """

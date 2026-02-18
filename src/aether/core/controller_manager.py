@@ -7,9 +7,12 @@ Provides DirectInput support for navigation and control using Xbox controllers
 import warnings
 warnings.filterwarnings("ignore", message=".*pkg_resources.*deprecated.*")
 
+import logging
 import pygame
 from PySide6.QtCore import QThread, Signal, QTimer
 from enum import Enum
+
+logger = logging.getLogger("aether.controller_manager")
 
 
 class ControllerButton(Enum):
@@ -92,7 +95,7 @@ class ControllerManager(QThread):
                 if pygame.joystick.get_count() > 0:
                     self.controller = pygame.joystick.Joystick(0)
                     self.controller.init()
-                    print(f"Controller connected: {self.controller.get_name()}")
+                    logger.info(f"Controller connected: {self.controller.get_name()}")
                 else:
                     self.msleep(500)  # Check every 500ms
             
@@ -103,7 +106,7 @@ class ControllerManager(QThread):
                 self.msleep(16)  # ~60 FPS polling rate
                 
         except Exception as e:
-            print(f"Controller manager error: {e}")
+            logger.error(f"Controller manager error: {e}")
         finally:
             if self.controller:
                 self.controller.quit()
@@ -149,8 +152,8 @@ class ControllerManager(QThread):
             self.previous_input = current_input
             
         except Exception as e:
-            if self.running:  # Only print error if we're still supposed to be running
-                print(f"Controller polling error: {e}")
+            if self.running:  # Only log error if we're still supposed to be running
+                logger.debug(f"Controller polling error: {e}")
     
     def _apply_deadzone(self, value):
         """Apply deadzone to analog stick values"""
@@ -241,7 +244,7 @@ class ControllerManager(QThread):
         self.nav_timer.stop()
         # Wait up to 5 seconds for thread to finish gracefully
         if not self.wait(5000):
-            print("Warning: Controller thread did not stop gracefully, forcing termination")
+            logger.warning("Controller thread did not stop gracefully, forcing termination")
             self.terminate()
             self.wait(1000)  # Give it 1 more second after terminate
     
