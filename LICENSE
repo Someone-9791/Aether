@@ -1,0 +1,62 @@
+PROPRIETARY SOFTWARE LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026-2027 Someone-9791. All Rights Reserved.
+
+Aether ("the Software"), including its compiled executables, installers,
+source code, architecture, user interface designs, graphics, branding, logos,
+icons, documentation, and all associated materials, is the exclusive
+proprietary and confidential intellectual property of Someone-9791 ("the
+Author").
+
+1. LIMITED END-USER LICENSE
+You are granted a limited, non-exclusive, non-transferable, revocable license
+to download, install, and run the official unmodified Aether installer for
+personal, non-commercial use on Windows computers you own or control.
+
+2. STRICTLY PROHIBITED ACTIONS
+Without prior express written permission from the Author, you may NOT:
+  a. Copy, clone, mirror, reproduce, or distribute the Software or any part
+     of it (in source or binary form) to any person, website, repository, or
+     third-party platform.
+  b. Modify, adapt, translate, merge, or create derivative works based on the
+     Software, its UI layout, branding, or functionality.
+  c. Reverse-engineer, decompile, disassemble, extract assets from, or attempt
+     to derive the source code or internal algorithms of the Software, except
+     to the minimum extent expressly permitted by applicable mandatory law.
+  d. Plagiarize, scrape, train AI/ML models on, or incorporate any portion of
+     the Software, its code, designs, or documentation into any other project,
+     repository, assignment, product, or service.
+  e. Remove, obscure, or alter any copyright, trademark, licensing, or
+     attribution notice embedded in or accompanying the Software.
+  f. Sell, rent, lease, sublicense, or commercially exploit the Software.
+
+3. ANTI-PLAGIARISM & ENFORCEMENT NOTICE
+Unauthorized copying, redistribution, plagiarism, or derivative use of Aether
+constitutes copyright infringement and a breach of this License. The Author
+actively monitors for unauthorized copies and reserves the right to pursue
+DMCA takedown notices, platform enforcement actions, and all available civil
+and legal remedies.
+
+4. NO WARRANTY & LIMITATION OF LIABILITY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT
+OF, OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+5. THIRD-PARTY OPEN-SOURCE COMPONENTS
+This proprietary license applies strictly to Aether itself and does NOT
+restrict your rights under the licenses of independent third-party components
+bundled alongside the installer:
+  - ClamAV 1.5.5 (clamscan.exe, freshclam.exe, and associated libraries):
+    Licensed separately under the GNU General Public License v2 (GPLv2) and
+    its accompanying notices included in the installed `clamav\COPYING\` folder.
+    ClamAV runs as an independent external executable. Official upstream source:
+    https://github.com/Cisco-Talos/clamav
+  - Montserrat Font Family:
+    Licensed under the SIL Open Font License, Version 1.1 (OFL 1.1).
+
+6. PERMISSION & CONTACT
+For licensing inquiries, permission requests, or to report unauthorized copies,
+please contact the copyright holder via:
+https://github.com/Someone-9791/Aether
