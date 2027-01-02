@@ -8,12 +8,12 @@
 
 **Aether** is an all-in-one, lightweight Windows desktop suite for real-time hardware monitoring, safe system tweaking, performance maintenance, software management, and on-demand malware scanning — designed with a clean, modern dark interface.
 
-[![Latest Release](https://img.shields.io/badge/release-v2.0.0--rc.4-4ade80?style=flat-square)](https://github.com/Someone-9791/Aether/releases/tag/v2.0.0-rc.4)
+[![Latest Release](https://img.shields.io/badge/release-v2.0.0--rc.5-4ade80?style=flat-square)](https://github.com/Someone-9791/Aether/releases/tag/v2.0.0-rc.5)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20(x64)-38bdf8?style=flat-square)](https://github.com/Someone-9791/Aether/releases/latest)
 [![Runtime](https://img.shields.io/badge/dependencies-Standalone%20%C2%B7%20No%20WebView-a78bfa?style=flat-square)](#why-aether)
 [![License](https://img.shields.io/badge/license-Proprietary-64748b?style=flat-square)](LICENSE)
 
-[**⬇ Download Aether Installer (v2.0.0-rc.4)**](https://github.com/Someone-9791/Aether/releases/download/v2.0.0-rc.4/AetherSetup-2.0.0-rc.4.exe) · [Release Notes](https://github.com/Someone-9791/Aether/releases/tag/v2.0.0-rc.4) · [FAQ](#faq) · [License & Terms](LICENSE)
+[**⬇ Download Aether Installer (v2.0.0-rc.5)**](https://github.com/Someone-9791/Aether/releases/download/v2.0.0-rc.5/AetherSetup-2.0.0-rc.5.exe) · [Release Notes](https://github.com/Someone-9791/Aether/releases/tag/v2.0.0-rc.5) · [FAQ](#faq) · [License & Terms](LICENSE)
 
 </div>
 
@@ -78,7 +78,7 @@ Most Windows utility suites bundle heavy browser runtimes, run permanently as Ad
 
 ## Download & Installation
 
-1. Download **[AetherSetup-2.0.0-rc.4.exe](https://github.com/Someone-9791/Aether/releases/download/v2.0.0-rc.4/AetherSetup-2.0.0-rc.4.exe)** (`~129 MB`, includes Aether + ClamAV 1.5.5 + virus definitions).
+1. Download **[AetherSetup-2.0.0-rc.5.exe](https://github.com/Someone-9791/Aether/releases/download/v2.0.0-rc.5/AetherSetup-2.0.0-rc.5.exe)** (`~129 MB`, includes Aether + ClamAV 1.5.5 + virus definitions).
 2. Run the installer and follow the setup wizard.
 3. Launch **Aether** from your Start Menu or Desktop shortcut.
 
